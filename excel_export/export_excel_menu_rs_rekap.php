@@ -1,4 +1,6 @@
 <?php
+http_response_code(404);
+exit('Export laporan legacy dinonaktifkan.');
 
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;

@@ -4,12 +4,14 @@
       <div class="modal-dialog modal-lg modal-fullscreen-md-down">
             <div class="modal-content">
                   <div class="modal-header">
-                        <h1 class="modal-title fs-5" id="staticBackdropLabel">Tambah Makanan Dan Minuman</h1>
+                        <h1 class="modal-title fs-5" id="staticBackdropLabel">Tambah Layanan Cuci Kendaraan</h1>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                   </div>
                   <div class="modal-body">
                         <form class="needs-validation" novalidate action="validate/validate_order_item.php"
                               method="post">
+                              <input type="hidden" name="input_order_item_proses" value="1">
+                              <?= csrf_field() ?>
                               <input type="hidden" name="kode_order" value="<?php echo $kode ?>">
                               <input type="hidden" name="no_Kendaraan" value="<?php echo $no_Kendaraan ?>">
                               <input type="hidden" name="pelanggan" value="<?php echo $customer ?>">
@@ -20,7 +22,7 @@
                                     <div class="col-lg-6">
                                           <div class="form-floating mb-3">
                                                 <select class="form-select select2" name="menu" id="menu-pilihan"
-                                                      data-placeholder="Pilih Menu" style="width:100%">
+                                                      data-placeholder="Pilih Layanan" style="width:100%">
                                                       <option value=""></option>
                                                       <?php
                                                       foreach ($menu_options as $value) {
@@ -43,7 +45,7 @@
                                           <div class="form-floating">
                                                 <input type="number" class="form-control" id="floatingJumlah"
                                                       placeholder="Masukan Jumlah" name="jumlah" required>
-                                                <label for="floatingJumlah">Qty</label>
+                                                <label for="floatingJumlah">Jumlah Kendaraan</label>
                                                 <div class="invalid-feedback">
                                                       Qty tidak boleh kosong
                                                 </div>
@@ -59,7 +61,7 @@
                                                       var $sel = $modal.find('#menu-pilihan');
                                                       if ($sel.length && !$sel.hasClass('select2-initialized')) {
                                                             $sel.select2({
-                                                                  placeholder: $sel.data('placeholder') || 'Pilih Menu',
+                                                                  placeholder: $sel.data('placeholder') || 'Pilih Layanan',
                                                                   allowClear: true,
                                                                   width: '100%',
                                                                   dropdownParent: $modal.find('.modal-content')
@@ -105,12 +107,14 @@
       <div class="modal-dialog modal-lg modal-fullscreen-md-down">
             <div class="modal-content">
                   <div class="modal-header">
-                        <h1 class="modal-title fs-5" id="staticBackdropLabel">Tambah Addon</h1>
+                        <h1 class="modal-title fs-5" id="staticBackdropLabel">Tambah Layanan Tambahan</h1>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                   </div>
                   <div class="modal-body">
                         <form class="needs-validation" novalidate action="validate/validate_order_item.php"
                               method="post">
+                              <input type="hidden" name="input_addon_proses" value="1">
+                              <?= csrf_field() ?>
                               <input type="hidden" name="kode_order" value="<?php echo $kode ?>">
                               <input type="hidden" name="no_Kendaraan" value="<?php echo $no_Kendaraan ?>">
                               <input type="hidden" name="pelanggan" value="<?php echo $customer ?>">
@@ -121,7 +125,7 @@
                                     <div class="col-lg-6">
                                           <div class="form-floating mb-3">
                                                 <select class="form-select select2" name="menu" id="menu-pilihan-addon"
-                                                      data-placeholder="Pilih Menu" style="width:100%">
+                                                      data-placeholder="Pilih Layanan" style="width:100%">
                                                       <option value=""></option>
                                                       <?php
                                                       foreach ($menu_options as $value) {
@@ -143,7 +147,7 @@
                                           <div class="form-floating">
                                                 <input type="number" class="form-control" id="floatingJumlahAddon"
                                                       placeholder="Masukan Jumlah" name="jumlah" required>
-                                                <label for="floatingJumlahAddon">Jumlah Porsi</label>
+                                                <label for="floatingJumlahAddon">Jumlah Layanan</label>
                                                 <div class="invalid-feedback">
                                                       Jumlah tidak boleh kosong
                                                 </div>
@@ -158,7 +162,7 @@
                                                       var $sel = $modal.find('#menu-pilihan-addon');
                                                       if ($sel.length && !$sel.hasClass('select2-initialized')) {
                                                             $sel.select2({
-                                                                  placeholder: $sel.data('placeholder') || 'Pilih Menu',
+                                                                  placeholder: $sel.data('placeholder') || 'Pilih Layanan',
                                                                   allowClear: true,
                                                                   width: '100%',
                                                                   dropdownParent: $modal.find('.modal-content')
@@ -189,7 +193,7 @@
                                     <button type="button" class="btn btn-secondary"
                                           data-bs-dismiss="modal">Close</button>
                                     <button type="submit" class="btn btn-primary"
-                                          name="input_order_item_proses">Simpan</button>
+                                          name="input_addon_proses">Simpan</button>
                               </div>
                         </form>
                   </div>
@@ -216,6 +220,7 @@ if (empty($result)) {
                               <div class="modal-body">
                                     <form class="needs-validation" novalidate action="validate/validate_edit_order_item.php"
                                           method="post">
+                                          <?= csrf_field() ?>
                                           <input type="hidden" name="id_list_order" value="<?php echo $row['id_list_order'] ?>">
                                           <input type="hidden" name="kode_order" value="<?php echo $kode ?>">
                                           <input type="hidden" name="no_Kendaraan" value="<?php echo $no_Kendaraan ?>">
@@ -227,7 +232,7 @@ if (empty($result)) {
                                                 <div class="col-lg-6">
                                                       <div class="form-floating mb-3">
                                                             <select class="form-select" name="menu" id="">
-                                                                  <option selected hidden value="">Pilih Menu</option>
+                                                                  <option selected hidden value="">Pilih Layanan</option>
                                                                   <?php
                                                                   foreach ($menu_options as $value) {
                                                                         if ($row['menu'] == $value['id']) {
@@ -242,7 +247,7 @@ if (empty($result)) {
                                                             </select>
                                                             <label for="menu">Menu Makanan/Minuman</label>
                                                             <div class="invalid-feedback">
-                                                                  Pilih Menu
+                                                                  Pilih Layanan
                                                             </div>
                                                       </div>
                                                 </div>
@@ -283,6 +288,7 @@ if (empty($result)) {
 
 
             <!-- Modal delete -->
+            <?php if (!$order_is_paid): ?>
             <div class="modal fade" id="ModalDelete<?php echo $row['id_list_order'] ?>" tabindex="-1"
                   aria-labelledby="staticBackdropLabel" aria-hidden="true">
                   <div class="modal-dialog modal-dialog-centered">
@@ -294,6 +300,7 @@ if (empty($result)) {
                               <div class="modal-body">
                                     <p>Apakah Anda yakin ingin menghapus item ini?</p>
                                     <form action="validate/validate_delete_order_item.php" method="post">
+                                          <?= csrf_field() ?>
                                           <input type="hidden" name="id_list_order" value="<?php echo $row['id_list_order'] ?>">
                                           <input type="hidden" name="kode_order" value="<?php echo $kode ?>">
                                           <input type="hidden" name="no_Kendaraan" value="<?php echo $no_Kendaraan ?>">
@@ -315,24 +322,26 @@ if (empty($result)) {
 
 
 
-      <?php
+<?php endif; ?>
+<?php
       }
       ?>
+      <?php if (!$order_is_paid): ?>
       <!-- Modal bayar -->
       <div class="modal fade" id="bayar" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
             aria-labelledby="staticBackdropLabel" aria-hidden="true">
             <div class="modal-dialog modal-xl modal-fullscreen-md-down">
                   <div class="modal-content">
                         <div class="modal-header">
-                              <h1 class="modal-title fs-5" id="staticBackdropLabel">Bayar</h1>
+                              <h1 class="modal-title fs-5" id="staticBackdropLabel">Pembayaran Layanan Cuci</h1>
                               <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
-                              <div class="table-responsive-lg-12">
+                              <div class="table-responsive">
                                     <table class="table table-hover">
                                           <thead>
                                                 <tr>
-                                                      <th scope="col">Menu</th>
+                                                      <th scope="col">Layanan</th>
                                                       <th scope="col">Harga</th>
                                                       <th scope="col">Qty</th>
                                                       <th scope="col">Catatan</th>
@@ -401,28 +410,24 @@ if (empty($result)) {
                                                       <td class="fw-bold">
                                                             <?php
                                                             // Ambil nilai diskon nominal dari input user jika ada, jika tidak pakai 0
-                                                            $diskon_nominal = isset($_POST['diskon_nominal']) ? floatval($_POST['diskon_nominal']) : 0;
-                                                            if ($diskon_nominal < 0)
-                                                                  $diskon_nominal = 0;
-                                                            if ($diskon_nominal > $total)
-                                                                  $diskon_nominal = $total;
-
+                                                            $diskon_nominal = min($total, max(0, (float) ($_POST['diskon_nominal'] ?? $diskon)));
                                                             $grand_total = $total - $diskon_nominal;
                                                             ?>
 
                                                             <div>Diskon:
-                                                                  -<?php echo number_format($diskon_nominal + $diskon, 0, ',', '.'); ?>
+                                                                  -<?php echo number_format($diskon_nominal, 0, ',', '.'); ?>
                                                             </div>
                                                             <div>Total Harga:
-                                                                  <?php echo number_format($grand_total - $diskon, 0, ',', '.'); ?>
+                                                                  <?php echo number_format($grand_total, 0, ',', '.'); ?>
                                                             </div>
                                                             <?php
-                                                            $grand_total = $grand_total - $diskon;
-                                                            $ppn = $total3;
+                                                            $taxResult = mysqli_query($conn, "SELECT enabled, rate FROM tb_tax_setting WHERE id = 1");
+                                                             $taxSetting = $taxResult ? mysqli_fetch_assoc($taxResult) : null;
+                                                             $ppn = $taxSetting && (int) $taxSetting['enabled'] === 1 ? round($total * (float) $taxSetting['rate'] / 100, 2) : 0;
+                                                             $grand_total = $total - $diskon_nominal + $ppn;
                                                             // $grand_total += $ppn;
                                                             ?>
-                                                            <div>PPN 11%: <?php echo number_format($ppn, 0, ',', '.'); ?>
-                                                            </div>
+                                                            <?php if ($ppn > 0): ?><div>PPN <?= htmlspecialchars((string) $taxSetting['rate'], ENT_QUOTES, 'UTF-8') ?>%: <?php echo number_format($ppn, 0, ',', '.'); ?></div><?php endif; ?>
                                                             <div class="fw-bold">Grand Total:
                                                                   <?php echo number_format($grand_total, 0, ',', '.'); ?>
                                                             </div>
@@ -434,6 +439,7 @@ if (empty($result)) {
                               </div>
                               <span class="text-danger fs-h fw-semibold">Apakah anda yakin ingin melakukan pembayaran?</span>
                               <form class="needs-validation" novalidate action="validate/validate_bayar.php" method="post">
+                                    <?= csrf_field() ?>
                                     <input type="hidden" name="kode_order" value="<?php echo $kode ?>">
                                     <input type="hidden" name="no_Kendaraan" value="<?php echo $no_Kendaraan ?>">
                                     <input type="hidden" name="pelanggan" value="<?php echo $customer ?>">
@@ -475,8 +481,7 @@ if (empty($result)) {
                   </div>
             </div>
       </div>
-
-
+<?php endif; ?>
 
 <?php
 }

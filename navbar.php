@@ -91,7 +91,10 @@
                         </div>
                         <div class="modal-footer">
                               <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
-                              <a class="btn btn-primary" href="logout">Logout</a>
+                              <form action="logout" method="post" class="m-0">
+                                    <?= csrf_field() ?>
+                                    <button class="btn btn-primary" type="submit">Logout</button>
+                              </form>
                         </div>
                   </div>
             </div>

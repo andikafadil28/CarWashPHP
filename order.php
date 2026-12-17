@@ -21,7 +21,7 @@ while ($record2 = mysqli_fetch_array($query2)) {
     <div class="card shadow-lg border-0">
         <div class="card-header bg-dark text-white p-3">
             <h4 class="mb-0 fw-bold">
-                <i class="bi bi-gear-fill me-2"></i> Manajemen Transaksi Order
+                <i class="bi bi-car-front-fill me-2"></i> Transaksi Cuci Kendaraan
             </h4>
         </div>
         <div class="card-body p-4">
@@ -32,7 +32,7 @@ while ($record2 = mysqli_fetch_array($query2)) {
                             <label for="kios_filter" class="form-label fw-semibold">Jenis Kendaraan</label>
                             <select class="form-select" id="jenis_filter" name="jenis_filter">
                                 <option selected hidden>Pilih</option>
-                                <option value="all">All</option>
+                                <option value="all">Semua Kendaraan</option>
                                 <?php
                                 foreach ($result2 as $row2) {
                                     $selected = (isset($_POST['jenis_filter']) && $_POST['jenis_filter'] == $row2['jenis_Kendaraan']) ? 'selected' : '';
@@ -101,6 +101,7 @@ while ($record2 = mysqli_fetch_array($query2)) {
                 while ($record = mysqli_fetch_array($query, MYSQLI_ASSOC)) {
                     $result[] = $record;
                 }
+                $_SESSION['new_order_code'] = date('ymdHis') . strtoupper(bin2hex(random_bytes(4)));
                 ?>
                 <div class="col d-flex justify-content-end mb-3">
                     <button class="btn btn-success fw-bold" data-bs-toggle="modal" data-bs-target="#ModalTambah">
@@ -117,7 +118,7 @@ while ($record2 = mysqli_fetch_array($query2)) {
                 } else {
                 ?>
                     <div class="table-responsive">
-                        <table class="table table-striped table-hover table-bordered caption-top align-middle"
+                        <table class="table table-striped table-hover table-bordered caption-top align-middle w-100"
                             id="table_order">
                             <caption class="fw-bold">Daftar Transaksi Order</caption>
                             <thead class="table-dark">
@@ -241,7 +242,13 @@ while ($record2 = mysqli_fetch_array($query2)) {
     document.addEventListener('DOMContentLoaded', function() {
         if (typeof DataTable !== 'undefined') {
             let table = new DataTable('#table_order', {
+                autoWidth: false,
                 responsive: true,
+                scrollX: false,
+                columnDefs: [{
+                    targets: -1,
+                    responsivePriority: 1
+                }],
                 language: {
                     // Opsional: ganti ke URL DataTables bahasa Indonesia jika tersedia
                     // url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/id.json' 

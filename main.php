@@ -1,12 +1,16 @@
 <?php
-//session_start();
 if (empty($_SESSION["username_kantin"])) {
-      header('location:login');
+    header('location:login');
 }
 
+include_once "inc/auth.php";
 include "Database/connect.php";
-$query = mysqli_query($conn, "select * from user where username = '$_SESSION[username_kantin]'");
+$stmt_user = mysqli_prepare($conn, "SELECT * FROM user WHERE username = ? LIMIT 1");
+mysqli_stmt_bind_param($stmt_user, "s", $_SESSION["username_kantin"]);
+mysqli_stmt_execute($stmt_user);
+$query = mysqli_stmt_get_result($stmt_user);
 $hasil = mysqli_fetch_array($query);
+mysqli_stmt_close($stmt_user);
 ?>
 <?php include 'head.php'; ?>
 

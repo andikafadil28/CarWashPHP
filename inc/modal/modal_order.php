@@ -3,15 +3,16 @@
     <div class="modal-dialog modal-xl modal-fullscreen-md-down">
         <div class="modal-content">
             <div class="modal-header">
-                <h1 class="modal-title fs-5" id="staticBackdropLabel">Tambah Makanan Dan Minuman</h1>
+                <h1 class="modal-title fs-5" id="staticBackdropLabel">Buat Transaksi Cuci Kendaraan</h1>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <form class="needs-validation" novalidate action="validate/validate_input_order.php" method="post">
+                    <?= csrf_field() ?>
                     <div class="row mt-3">
                         <div class="col-lg-4">
                             <div class="form-floating">
-                                <input type="text" class="form-control" id="floatingkodeorder" placeholder="" name="kode_order" value="<?php echo date('ymdHi') . rand(100, 999) ?>" readonly>
+                                <input type="text" class="form-control" id="floatingkodeorder" placeholder="" name="kode_order" value="<?php echo htmlspecialchars((string) ($_SESSION['new_order_code'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" readonly>
                                 <label for="floatingkodeorder">Kode Order</label>
                                 <div class="invalid-feedback">
                                     Masukan Kode Order
@@ -48,7 +49,7 @@
                                     <option value="Sedang">Sedang</option>
                                     <option value="Kecil">Kecil</option>
                                 </select>
-                                <label for="floatingKategori">Kategori Ukuran</label>
+                                <label for="floatingKategori">Ukuran Kendaraan</label>
                                 <div class="invalid-feedback">
                                     Jenis Menu tidak boleh kosong
                                 </div>
@@ -105,6 +106,7 @@ if (empty($result)) {
                     </div>
                     <div class="modal-body">
                         <form class="needs-validation" novalidate action="validate/validate_edit_order.php" method="post">
+                            <?= csrf_field() ?>
                             <div class="row mt-3">
                                 <div class="col-lg-3">
                                     <div class="form-floating">
@@ -189,6 +191,7 @@ if (empty($result)) {
                     </div>
                     <div class="modal-body">
                         <form class="needs-validation" novalidate action="validate/validate_delete_order.php" method="post">
+                            <?= csrf_field() ?>
                             <input type="hidden" name="id_order" value="<?php echo $row['id_order'] ?>">
 
                             <div class="col-lg-12">

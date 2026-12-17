@@ -112,6 +112,7 @@
                 <div class="bg-white py-2 collapse-inner rounded">
                     <h6 class="collapse-header">Manajemen Data:</h6>
                     <a class="collapse-item" href="user">Manajemen User</a>
+                    <a class="collapse-item" href="split">Pembagian Pendapatan</a>
                     <!-- <a class="collapse-item" href="kios">Manajemen Toko</a> -->
                 </div>
             </div>

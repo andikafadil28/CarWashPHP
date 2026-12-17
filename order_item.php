@@ -1,17 +1,36 @@
 <?php
 include "Database/connect.php";
 
-$kode = mysqli_real_escape_string($conn, $_GET['kode_order'] ?? '');
+$kode = (string) ($_GET['kode_order'] ?? '');
 $no_Kendaraan = $_GET['no_Kendaraan'] ?? '';
 $customer = $_GET['pelanggan'] ?? '';
-$diskon = $_GET['diskon'] ?? 0;
+$diskon = max(0, (float) ($_GET['diskon'] ?? 0));
+$order_is_paid = false;
+$payment_order_id = (string) ($_GET['kode_order'] ?? '');
+$payment_stmt = mysqli_prepare($conn, "SELECT 1 FROM tb_bayar WHERE id_bayar = ? LIMIT 1");
+mysqli_stmt_bind_param($payment_stmt, "s", $payment_order_id);
+mysqli_stmt_execute($payment_stmt);
+$order_is_paid = mysqli_stmt_get_result($payment_stmt)->num_rows > 0;
+mysqli_stmt_close($payment_stmt);
 $ukuran_Kendaraan = $_GET['ukuran_Kendaraan'] ?? $_GET['ukuran_K'] ?? '';
 $jenis_Kendaraan = $_GET['jenis_Kendaraan'] ?? $_GET['Jenis_K'] ?? '';
 $catatan = $_GET['catatan'] ?? '';
 $waktu_order = $_GET['waktu_order'] ?? date('Y-m-d H:i:s');
 $result = [];
+require_once "inc/split.php";
+try {
+    $split_parties = split_get_active($conn);
+    $split_version = split_version($conn);
+} catch (Throwable $e) {
+    $split_parties = [];
+    $split_version = 1;
+    error_log($e->getMessage());
+}
 
-$order_header = mysqli_query($conn, "SELECT * FROM tb_order WHERE id_order = '$kode' LIMIT 1");
+$header_stmt = mysqli_prepare($conn, "SELECT * FROM tb_order WHERE id_order = ? LIMIT 1");
+mysqli_stmt_bind_param($header_stmt, 's', $kode);
+mysqli_stmt_execute($header_stmt);
+$order_header = mysqli_stmt_get_result($header_stmt);
 if ($order_header && $header = mysqli_fetch_array($order_header, MYSQLI_ASSOC)) {
     $no_Kendaraan = $header['no_Kendaraan'] ?? $no_Kendaraan;
     $customer = $header['pelanggan'] ?? $customer;
@@ -31,12 +50,14 @@ $query = mysqli_query($conn, "SELECT
     tb_tarif.nama_tarif AS nama,
     tb_tarif.nama_tarif,
     tb_tarif.keterangan_tarif,
-    (tb_tarif.bill_PT + tb_tarif.bill_Karyawan) AS harga_jual,
-    (tb_tarif.bill_PT + tb_tarif.bill_Karyawan) AS harga,
-    ((tb_tarif.bill_PT + tb_tarif.bill_Karyawan) * tb_list_order.jumlah) AS harganya,
-    (tb_tarif.bill_PT * tb_list_order.jumlah) AS harganya_pt,
-    (tb_tarif.bill_Karyawan * tb_list_order.jumlah) AS harganya_karyawan,
-    (tb_tarif.bill_Karyawan * tb_list_order.jumlah) AS harganya_toko,
+    COALESCE(tb_list_order.harga_satuan, tb_tarif.bill_PT + tb_tarif.bill_Karyawan) AS harga_jual,
+    COALESCE(tb_list_order.harga_satuan, tb_tarif.bill_PT + tb_tarif.bill_Karyawan) AS harga,
+    (COALESCE(tb_list_order.harga_satuan, tb_tarif.bill_PT + tb_tarif.bill_Karyawan) * tb_list_order.jumlah) AS harganya,
+    COALESCE(tb_list_order.harga_satuan, tb_tarif.bill_PT + tb_tarif.bill_Karyawan) AS harga_satuan,
+    COALESCE(tb_list_order.nominal_pt, tb_tarif.bill_PT) * tb_list_order.jumlah AS harganya_pt,
+    COALESCE(tb_list_order.nominal_karyawan, tb_tarif.bill_Karyawan) * tb_list_order.jumlah AS harganya_karyawan,
+    COALESCE(tb_list_order.nominal_karyawan, tb_tarif.bill_Karyawan) * tb_list_order.jumlah AS harganya_toko,
+    COALESCE(tb_list_order.nominal_karyawan, tb_tarif.bill_Karyawan) * tb_list_order.jumlah AS harganyanon,
     0 AS ppn_pajak,
     tb_bayar.id_bayar
 FROM tb_order
@@ -77,10 +98,10 @@ while ($record = mysqli_fetch_array($query, MYSQLI_ASSOC)) {
     <div class="card">
         <div class="card-header">
             <i class="bi bi-fork-knife"></i>
-            Setingan User
+            Detail Transaksi Cuci
         </div>
         <div class="card-body-scrollable">
-            <a href="order" class="btn btn-info mb-3">back</a>
+            <a href="order" class="btn btn-outline-secondary mb-3"><i class="bi bi-arrow-left me-1"></i> Kembali ke Transaksi</a>
             <div class="row">
                 <div class="col-lg-3">
                     <div class="form-floating ">
@@ -124,7 +145,7 @@ while ($record = mysqli_fetch_array($query, MYSQLI_ASSOC)) {
                     <div class="form-floating ">
                         <input disabled type="text" class="form-control" id="toko"
                             value="<?php echo $catatan ?>" name="catatan">
-                        <label for="floatingInputGambar">catatan</label>
+                        <label for="floatingInputGambar">Catatan Order</label>
                     </div>
                 </div>
             </div>
@@ -135,7 +156,7 @@ while ($record = mysqli_fetch_array($query, MYSQLI_ASSOC)) {
                 </div>
                 <div class="row mt-3">
                     <?php
-                    include "inc/modal/modal_order_item.php";
+                    if (!$order_is_paid) include "inc/modal/modal_order_item.php";
                     ?>
                     <?php
                     if (empty($result)) {
@@ -145,10 +166,10 @@ while ($record = mysqli_fetch_array($query, MYSQLI_ASSOC)) {
                             <table class="table table-hover">
                                 <thead>
                                     <tr>
-                                        <th scope="col">Menu</th>
-                                        <th scope="col">Harga</th>
-                                        <th scope="col">Qty</th>
-                                        <th scope="col">Catatan</th>
+                                        <th scope="col">Layanan</th>
+                                        <th scope="col">Tarif</th>
+                                        <th scope="col">Jumlah</th>
+                                        <th scope="col">Catatan Layanan</th>
                                         <th scope="col">Total</th>
                                         <th scope="col">Aksi</th>
                                     </tr>
@@ -183,16 +204,16 @@ while ($record = mysqli_fetch_array($query, MYSQLI_ASSOC)) {
                                             <td>
                                                 <div class="d-flex">
                                                     <?php
-                                                    if ($_SESSION["level_kantin"] == 1) {
+                                                    if (!$order_is_paid && $_SESSION["level_kantin"] == 1) {
 
                                                     ?>
                                                         <button class="btn btn-warning btn-sm me-2" data-bs-toggle="modal" data-bs-target="#ModalEdit<?php echo $row['id_list_order'] ?>"> <i class="bi bi-pencil-fill"></i></button>
                                                         <button class="btn btn-danger btn-sm me-2" data-bs-toggle="modal" data-bs-target="#ModalDelete<?php echo $row['id_list_order'] ?>"> <i class="bi bi-trash-fill"></i></button>
                                                     <?php
-                                                    } else {
+                                                    } elseif (!$order_is_paid) {
                                                     ?>
-                                                        <button class="<?php echo (!empty($row['id_bayar'])) ? "btn btn-secondary btn-sm me-2 disabled" : "btn btn-warning btn-sm me-2 ";  ?> " data-bs-toggle="modal" data-bs-target="#ModalEdit<?php echo $row['id_list_order'] ?>"> <i class="bi bi-pencil-fill"></i></button>
-                                                        <button class="<?php echo (!empty($row['id_bayar'])) ? "btn btn-secondary btn-sm me-2 disabled" : "btn btn-danger btn-sm me-2";  ?> " data-bs-toggle="modal" data-bs-target="#ModalDelete<?php echo $row['id_list_order'] ?>"> <i class="bi bi-trash-fill"></i></button>
+                                                        <button class="btn btn-warning btn-sm me-2" data-bs-toggle="modal" data-bs-target="#ModalEdit<?php echo $row['id_list_order'] ?>"> <i class="bi bi-pencil-fill"></i></button>
+                                                        <button class="btn btn-danger btn-sm me-2" data-bs-toggle="modal" data-bs-target="#ModalDelete<?php echo $row['id_list_order'] ?>"> <i class="bi bi-trash-fill"></i></button>
                                                     <?php
                                                     }
                                                     ?>
@@ -231,30 +252,24 @@ while ($record = mysqli_fetch_array($query, MYSQLI_ASSOC)) {
                                         </td>
                                         <td class="fw-bold">
                                             <?php
-                                            // Ambil nilai diskon nominal dari input user jika ada, jika tidak pakai 0
-                                            $diskon_nominal = isset($_POST['diskon_nominal']) ? floatval($_POST['diskon_nominal']) : 0;
-                                            if ($diskon_nominal < 0) $diskon_nominal = 0;
-                                            if ($diskon_nominal > $total) $diskon_nominal = $total;
-
-
-                                            $grand_total = $total - $diskon_nominal;
-
-
+                                            $diskon_nominal = min($total, max(0, (float) ($_POST['diskon_nominal'] ?? $diskon)));
+                                            $taxResult = mysqli_query($conn, "SELECT enabled, rate FROM tb_tax_setting WHERE id = 1");
+                                            $taxSetting = $taxResult ? mysqli_fetch_assoc($taxResult) : null;
+                                            $ppn = $taxSetting && (int) $taxSetting['enabled'] === 1 ? round($total * (float) $taxSetting['rate'] / 100, 2) : 0;
+                                            $grand_total = $total - $diskon_nominal + $ppn;
                                             ?>
                                             <form method="post" action="">
                                                 <div class="mb-2">
                                                     <label for="diskon_nominal" class="form-label">Diskon (Rp)</label>
-                                                    <input type="number" min="0" max="<?php echo $total; ?>" step="1" name="diskon_nominal" id="diskon_nominal" class="form-control form-control-sm d-inline-block" style="width:120px;" value="<?php echo htmlspecialchars($diskon_nominal + $diskon); ?>" onchange="this.form.submit()">
+                                                    <input type="number" min="0" max="<?php echo $total; ?>" step="1" name="diskon_nominal" id="diskon_nominal" class="form-control form-control-sm d-inline-block" style="width:120px;" value="<?php echo htmlspecialchars((string) $diskon_nominal, ENT_QUOTES, 'UTF-8'); ?>" onchange="this.form.submit()">
                                                 </div>
                                             </form>
-                                            <div>Diskon: -<?php echo number_format($diskon_nominal + $diskon, 0, ',', '.'); ?></div>
-                                            <!-- <div>Total Harga: <?php echo number_format($grand_total - $diskon, 0, ',', '.'); ?> </div> -->
+                                            <div>Diskon: -<?php echo number_format($diskon_nominal, 0, ',', '.'); ?></div>
                                             <?php
-                                            $grand_total = $grand_total - $diskon;
                                             // $ppn = $grand_total * 0.11;
                                             // $grand_total += $ppn;
                                             ?>
-                                            <!-- <div>PPN 11%: <?php echo number_format($ppn, 0, ',', '.'); ?></div> -->
+                                            <?php if ($ppn > 0): ?><div>PPN <?= htmlspecialchars((string) $taxSetting['rate'], ENT_QUOTES, 'UTF-8') ?>%: <?= number_format($ppn, 0, ',', '.') ?></div><?php endif; ?>
                                             <div class="fw-bold">Grand Total: <?php echo number_format($grand_total, 0, ',', '.'); ?></div>
 
                                         </td>
@@ -270,9 +285,11 @@ while ($record = mysqli_fetch_array($query, MYSQLI_ASSOC)) {
                         <?php
                         if ($_SESSION["level_kantin"] == 1) {
                         ?>
-                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tambahItem"><i class="bi bi-plus-square-dotted"></i> Item</button>
-                            <button class="btn btn-info" data-bs-toggle="modal" data-bs-target="#tambahAddon"><i class="bi bi-plus-square-dotted"></i> Addon</button>
-                            <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#bayar"><i class="bi bi-cash-coin"></i> Bayar</button>
+                            <?php if (!$order_is_paid): ?>
+                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tambahItem"><i class="bi bi-plus-square-dotted"></i> Item</button>
+                                <button class="btn btn-info" data-bs-toggle="modal" data-bs-target="#tambahAddon"><i class="bi bi-plus-square-dotted"></i> Addon</button>
+                                <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#bayar"><i class="bi bi-cash-coin"></i> Bayar</button>
+                            <?php endif; ?>
                             <button class="btn btn-info" onclick="printStruk()"><i class="bi bi-printer"></i> Print Struk</button>
                         <?php
                         } else {
@@ -287,10 +304,12 @@ while ($record = mysqli_fetch_array($query, MYSQLI_ASSOC)) {
                                 }
                             }
                         ?>
-                            <button class="<?php echo $sudah_bayar ? "btn btn-secondary disabled" : "btn btn-primary"; ?>" data-bs-toggle="modal" data-bs-target="#tambahItem"><i class="bi bi-plus-square-dotted"></i> Item</button>
-                            <button class="<?php echo $sudah_bayar ? "btn btn-secondary disabled" : "btn btn-info"; ?>" data-bs-toggle="modal" data-bs-target="#tambahAddon"><i class="bi bi-plus-square-dotted"></i> Addon</button>
-                            <button class="<?php echo $sudah_bayar ? "btn btn-secondary disabled" : "btn btn-success"; ?>" data-bs-toggle="modal" data-bs-target="#bayar"><i class="bi bi-cash-coin"></i> Bayar</button>
-                            <button class="btn btn-info<?php echo $sudah_bayar ? '' : ' disabled'; ?>" onclick="if(<?php echo $sudah_bayar ? 'true' : 'false'; ?>) printStruk()"><i class="bi bi-printer"></i> Print Struk</button>
+                            <?php if (!$order_is_paid): ?>
+                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tambahItem"><i class="bi bi-plus-square-dotted"></i> Item</button>
+                                <button class="btn btn-info" data-bs-toggle="modal" data-bs-target="#tambahAddon"><i class="bi bi-plus-square-dotted"></i> Addon</button>
+                                <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#bayar"><i class="bi bi-cash-coin"></i> Bayar</button>
+                            <?php endif; ?>
+                            <button class="btn btn-info<?php echo $order_is_paid ? '' : ' disabled'; ?>" onclick="if(<?php echo $order_is_paid ? 'true' : 'false'; ?>) printStruk()"><i class="bi bi-printer"></i> Print Struk</button>
                         <?php
                         }
                         ?>
@@ -428,8 +447,8 @@ while ($record = mysqli_fetch_array($query, MYSQLI_ASSOC)) {
             <div class="separator"></div>
 
             <div class="text-right">
-                <div>Diskon: -<?php echo number_format($diskon_nominal + $diskon, 0, ',', '.'); ?></div>
-                <div>Total: <?php echo number_format($total - $diskon, 0, ',', '.'); ?></div>
+                <div>Diskon: -<?php echo number_format($diskon_nominal, 0, ',', '.'); ?></div>
+                <div>Total: <?php echo number_format($grand_total, 0, ',', '.'); ?></div>
                 <!-- <div>PPN : <?php echo number_format($ppn, 0, ',', '.'); ?> </div> -->
 
                 <h3 class="grand-total-line">

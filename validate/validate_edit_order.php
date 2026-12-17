@@ -1,17 +1,22 @@
 <?php
 session_start();
+include("../inc/auth.php");
+auth_require_login();
 
 include("../Database/connect.php");
-$kodeorder = (isset($_POST["kode_order"])) ? htmlentities($_POST["kode_order"]) : "";
-$no_Kendaraan = (isset($_POST["no_Kendaraan"])) ? htmlentities($_POST["no_Kendaraan"]) : "";
-$pelanggan = (isset($_POST["pelanggan"])) ? htmlentities($_POST["pelanggan"]) : "";
-$ukuran_Kendaraan = (isset($_POST["ukuran_Kendaraan"])) ? htmlentities($_POST["ukuran_Kendaraan"]) : "";
-$jenis_Kendaraan = (isset($_POST["jenis_Kendaraan"])) ? htmlentities($_POST["jenis_Kendaraan"]) : "";
-$catatan = (isset($_POST["catatan"])) ? htmlentities($_POST["catatan"]) : "";
+$kodeorder = $_POST["kode_order"] ?? "";
+$no_Kendaraan = $_POST["no_Kendaraan"] ?? "";
+$pelanggan = $_POST["pelanggan"] ?? "";
+$ukuran_Kendaraan = $_POST["ukuran_Kendaraan"] ?? "";
+$jenis_Kendaraan = $_POST["jenis_Kendaraan"] ?? "";
+$catatan = $_POST["catatan"] ?? "";
 $message = "";
 
 if (isset($_POST['input_order_edit'])) {
-        $query = mysqli_query($conn, "UPDATE tb_order SET pelanggan = '$pelanggan', jenis_Kendaraan = '$jenis_Kendaraan', ukuran_Kendaraan = '$ukuran_Kendaraan', no_Kendaraan = '$no_Kendaraan', catatan = '$catatan' WHERE id_order = '$kodeorder'");
+        $stmt = mysqli_prepare($conn, "UPDATE tb_order SET pelanggan = ?, jenis_Kendaraan = ?, ukuran_Kendaraan = ?, no_Kendaraan = ?, catatan = ? WHERE id_order = ?");
+        mysqli_stmt_bind_param($stmt, "ssssss", $pelanggan, $jenis_Kendaraan, $ukuran_Kendaraan, $no_Kendaraan, $catatan, $kodeorder);
+        $query = mysqli_stmt_execute($stmt);
+        mysqli_stmt_close($stmt);
         if ($query) {
                 $message = '<script>alert("Order berhasil diupdate"); window.location.href="../order";</script>';
         } else {

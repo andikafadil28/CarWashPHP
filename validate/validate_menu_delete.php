@@ -1,19 +1,24 @@
 <?php
 session_start();
+include("../inc/auth.php");
+auth_require_admin();
 
 include("../Database/connect.php");
-$id = (isset($_POST["id"])) ? htmlentities($_POST["id"]) : "";
-// $foto = (isset($_POST["foto"])) ? htmlentities($_POST["foto"]) : "";
-
-
+$id = filter_input(INPUT_POST, "id", FILTER_VALIDATE_INT);
 
 if (isset($_POST['input_menu_delete'])) {
-      $query = mysqli_query($conn, "DELETE FROM tb_tarif WHERE id = '$id'");
+      if (!$id) {
+            echo "<script>alert('ID tarif tidak valid'); window.location.href='../menu';</script>";
+            exit();
+      }
+      $stmt = mysqli_prepare($conn, "DELETE FROM tb_tarif WHERE id = ?");
+      mysqli_stmt_bind_param($stmt, "i", $id);
+      $query = mysqli_stmt_execute($stmt);
+      $dbError = mysqli_error($conn);
+      mysqli_stmt_close($stmt);
       if ($query) {
-            // Hapus file foto hanya jika memang ada.
             echo "<script>alert('Menu berhasil Di Hapus'); window.location.href='../menu';</script>";
       } else {
-            $dbError = mysqli_error($conn);
             if (stripos($dbError, 'foreign key') !== false) {
                   echo "<script>alert('Menu tidak bisa dihapus karena masih dipakai pada data order.'); window.location.href='../menu';</script>";
             } else {

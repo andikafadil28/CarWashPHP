@@ -29,6 +29,8 @@
       <!-- DataTables -->
        <link rel="stylesheet" href="https://cdn.datatables.net/2.3.2/css/dataTables.dataTables.css" />
       <script src="https://cdn.datatables.net/2.3.2/js/dataTables.js"></script>
+       <link rel="stylesheet" href="https://cdn.datatables.net/responsive/3.0.4/css/responsive.dataTables.css">
+       <script src="https://cdn.datatables.net/responsive/3.0.4/js/dataTables.responsive.js"></script>
 
       <!-- Toastify CSS -->
        <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>

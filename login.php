@@ -1,5 +1,5 @@
 <?php
-//session_start();
+include_once "inc/auth.php";
 if (!empty($_SESSION["username_kantin"])) {
     header('location:home');
 }
@@ -158,6 +158,7 @@ if (!empty($_SESSION["username_kantin"])) {
 
             <section class="login-form-panel">
                 <form class="form-signin needs-validation" novalidate action="validate/validate_login.php" method="post">
+                    <?= csrf_field() ?>
                     <img class="brand-mark d-md-none mb-4" src="assets/brand/carwash-logo.svg" alt="Carwash">
                     <p class="text-primary fw-bold mb-2">Selamat datang</p>
                     <h2 class="h3 mb-2 fw-bold">Masuk ke Carwash</h2>
@@ -179,12 +180,7 @@ if (!empty($_SESSION["username_kantin"])) {
                         </div>
                     </div>
 
-                    <div class="form-check text-start my-3">
-                        <input class="form-check-input" type="checkbox" value="remember-me" id="checkDefault">
-                        <label class="form-check-label" for="checkDefault">Ingat saya</label>
-                    </div>
-
-                    <button class="btn btn-primary login-button w-100 py-2" type="submit" name="submit_validate" value="isi">
+                    <button class="btn btn-primary login-button w-100 py-2 mt-3" type="submit" name="submit_validate" value="isi">
                         Masuk
                     </button>
 

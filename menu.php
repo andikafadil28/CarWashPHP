@@ -70,6 +70,7 @@ while ($record = mysqli_fetch_array($query)) {
                             <div class="modal-body">
                                 <form class="needs-validation" novalidate action="validate/validate_menu.php"
                                     method="post" enctype="multipart/form-data">
+                                    <?= csrf_field() ?>
                                     <!-- <div class="row mt-3">
                                         <div class="col lg-12">
                                             <div class="input-group">
@@ -195,6 +196,7 @@ while ($record = mysqli_fetch_array($query)) {
                                 <div class="modal-body">
                                     <form class="needs-validation" novalidate action="validate/validate_menu_edit.php"
                                         method="post" enctype="multipart/form-data">
+                                        <?= csrf_field() ?>
                                         <input type="hidden" name="id" value="<?php echo $row['id'] ?>">
                                         <!-- <div class="row mt-3">
                                             <div class="col lg-12">
@@ -326,6 +328,7 @@ while ($record = mysqli_fetch_array($query)) {
                                 <div class="modal-body">
                                     <form class="needs-validation" novalidate action="validate/validate_menu_delete.php"
                                         method="post">
+                                        <?= csrf_field() ?>
                                         <input type="hidden" name="id" value="<?php echo $row['id'] ?>">
                                         <!-- <input type="hidden" name="foto" value="<?php echo $row['foto'] ?>"> -->
                                         <div class="col-lg-12">
@@ -363,6 +366,7 @@ while ($record = mysqli_fetch_array($query)) {
                                 <div class="modal-body">
                                     <form class="needs-validation" novalidate action="validate/validate_menu_edit.php"
                                         method="post" enctype="multipart/form-data">
+                                        <?= csrf_field() ?>
                                         <input type="hidden" name="id" value="<?php echo $row['id'] ?>">
                                         <!-- <div class="row mt-3">
                                             <div class="col lg-12">
@@ -476,7 +480,7 @@ while ($record = mysqli_fetch_array($query)) {
                     echo "<div class='alert alert-warning'>Data tidak ditemukan</div>";
                 } else {
                 ?>
-                    <div class="table-responsive-lg-12">
+                    <div class="table-responsive">
                         <table class="table table-hover" id="table_menu">
                             <thead>
                                 <tr>
@@ -532,6 +536,7 @@ while ($record = mysqli_fetch_array($query)) {
                                                         data-bs-target="#ModalEdit<?php echo $row['id'] ?>"> <i
                                                             class="bi bi-pencil-fill"></i></button>
                                                     <form action="validate/validate_menu_toggle_status.php" method="post" class="me-2">
+                                                        <?= csrf_field() ?>
                                                         <input type="hidden" name="id" value="<?php echo $row['id'] ?>">
                                                         <input type="hidden" name="status" value="<?php echo (int) ($row['status'] ?? 0); ?>">
                                                         <button type="submit" name="toggle_menu_status"

@@ -29,6 +29,7 @@ while ($record = mysqli_fetch_array($query)) {
                             </div>
                             <div class="modal-body">
                                 <form class="needs-validation" novalidate action="validate/validate_kios.php" method="post">
+                                    <?= csrf_field() ?>
 	                                    <div class="row">
 	                                        <div class="col lg-12">
 	                                            <div class="form-floating ">
@@ -73,6 +74,7 @@ while ($record = mysqli_fetch_array($query)) {
                                 </div>
                                 <div class="modal-body">
                                     <form class="needs-validation" novalidate action="validate/validate_edit_kios.php" method="post">
+                                        <?= csrf_field() ?>
                                         <input type="hidden" name="id" value="<?php echo $row['id'] ?>">
 	                                        <div class="row">
 	                                            <div class="col lg-6">
@@ -114,6 +116,7 @@ while ($record = mysqli_fetch_array($query)) {
                                 </div>
                                 <div class="modal-body">
                                     <form class="needs-validation" novalidate action="validate/validate_delete_kios.php" method="post">
+                                        <?= csrf_field() ?>
                                         <input type="hidden" name="id" value="<?php echo $row['id'] ?>">
                                         <div class="col-lg-12">
                                             <?php
@@ -207,7 +210,7 @@ while ($record = mysqli_fetch_array($query)) {
                     echo "<div class='alert alert-warning'>Data tidak ditemukan</div>";
                 } else {
                 ?>
-                    <div class="table-responsive-lg-12">
+                    <div class="table-responsive">
                         <table class="table table-hover" id="table_kios">
                             <thead>
                                 <tr>
@@ -239,6 +242,7 @@ while ($record = mysqli_fetch_array($query)) {
 	                                            <button class="btn btn-info btn-sm" data-bs-toggle="modal" data-bs-target="#ModalView<?php echo $row['id'] ?>"> <i class="bi bi-eye-fill"></i></button>
 	                                            <button class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#ModalEdit<?php echo $row['id'] ?>"> <i class="bi bi-pencil-fill"></i></button>
 	                                            <form action="validate/validate_kios_toggle_status.php" method="post" class="m-0">
+	                                                <?= csrf_field() ?>
 	                                                <input type="hidden" name="id" value="<?php echo $row['id'] ?>">
 	                                                <input type="hidden" name="status" value="<?php echo (int) ($row['status'] ?? 0); ?>">
 	                                                <button type="submit" name="toggle_kios_status"

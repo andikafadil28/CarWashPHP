@@ -1,6 +1,7 @@
 <?php
 include "Database/connect.php";
-$query = mysqli_query($conn, "select * from user");
+$result = [];
+$query = mysqli_query($conn, "SELECT id, username, level, status FROM user");
 while ($record = mysqli_fetch_array($query)) {
     $result[] = $record;
 }
@@ -32,6 +33,7 @@ while ($record = mysqli_fetch_array($query)) {
                             </div>
                             <div class="modal-body">
                                 <form class="needs-validation" novalidate action="validate/validate_user.php" method="post">
+                                    <?= csrf_field() ?>
                                     <div class="row">
                                         <div class="col lg-6">
                                             <div class="form-floating ">
@@ -109,6 +111,7 @@ while ($record = mysqli_fetch_array($query)) {
                                 </div>
                                 <div class="modal-body">
                                     <form class="needs-validation" novalidate action="validate/validate_edit.php" method="post">
+                                        <?= csrf_field() ?>
                                         <input type="hidden" name="id" value="<?php echo $row['id'] ?>">
                                         <div class="row">
                                             <div class="col lg-6">
@@ -173,6 +176,7 @@ while ($record = mysqli_fetch_array($query)) {
                                 </div>
                                 <div class="modal-body">
                                     <form class="needs-validation" novalidate action="validate/validate_delete.php" method="post">
+                                        <?= csrf_field() ?>
                                         <input type="hidden" name="id" value="<?php echo $row['id'] ?>">
                                         <div class="col-lg-12">
                                             <?php
@@ -208,48 +212,30 @@ while ($record = mysqli_fetch_array($query)) {
                                 <div class="modal-body">
                                     <form action="validate/validate_user.php">
                                         <div class="row">
-                                            <div class="col lg-6">
+                                            <div class="col-lg-6">
                                                 <div class="form-floating ">
-                                                    <input type="text" class="form-control" id="floatingInput" placeholder="Masukan ID" name="username" value="<?php echo $row['username'] ?>" readonly>
+                                                    <input type="text" class="form-control" id="floatingInput" placeholder="Masukan ID" name="username" value="<?php echo htmlspecialchars($row['username'], ENT_QUOTES, 'UTF-8') ?>" readonly>
                                                     <label for="floatingInput">nama</label>
                                                 </div>
                                             </div>
-                                            <div class="col lg-6">
+                                            <div class="col-lg-6">
                                                 <div class="form-floating ">
-                                                    <input type="password" class="form-control" id="floatingPassword" placeholder="Masukan Password" name="password" value="<?php echo $row['password'] ?>" readonly>
-                                                    <label for="floatingPassword">Password</label>
+                                                    <input type="text" class="form-control" id="floatingInput" placeholder="level" name="level"
+                                                        value="<?php
+                                                                if ($row['level'] == 1) {
+                                                                    echo "Admin";
+                                                                } elseif ($row['level'] == 2) {
+                                                                    echo "Kasir";
+                                                                } elseif ($row['level'] == 3) {
+                                                                    echo "Pemilik Kios";
+                                                                } else {
+                                                                    echo "Unknown";
+                                                                }
+                                                                ?>" readonly>
+                                                    <label for="floatingInput">Level</label>
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="row mt-3">
-                                            <div class="col lg-6">
-                                                <div class="form-floating ">
-                                                    <div class="form-floating ">
-                                                        <input type="text" class="form-control" id="floatingInput" placeholder="level" name="level"
-                                                            value="<?php
-                                                                    if ($row['level'] == 1) {
-                                                                        echo "Admin";
-                                                                    } elseif ($row['level'] == 2) {
-                                                                        echo "Kasir";
-                                                                    } elseif ($row['level'] == 3) {
-                                                                        echo "Pemilik Kios";
-                                                                    } else {
-                                                                        echo "Unknown";
-                                                                    }
-                                                                    ?>" readonly>
-                                                        <label for="floatingInput">Level</label>
-                                                    </div>
-
-                                                </div>
-                                            </div>
-                                            <!-- <div class="col lg-6">
-                                                <div class="form-floating ">
-                                                    <input type="text" class="form-control" id="floatingkios" placeholder="Masukan Kios" name="kios" value="<?php echo $row['Kios'] ?>" readonly>
-                                                    <label for="floatingkios">Nama Kios</label>
-                                                </div>
-                                            </div> -->
-                                        </div>
-
                                     </form>
                                 </div>
                                 <div class="modal-footer">
@@ -266,13 +252,12 @@ while ($record = mysqli_fetch_array($query)) {
                     echo "<div class='alert alert-warning'>Data tidak ditemukan</div>";
                 } else {
                 ?>
-                    <div class="table-responsive-lg-12">
+                    <div class="table-responsive">
                         <table class="table table-hover" id="table_user">
                             <thead>
                                 <tr>
                                     <th scope="col">ID</th>
                                     <th scope="col">Nama</th>
-                                    <th scope="col">Password</th>
                                     <th scope="col">Level User</th>
                                     <?php
                                     if ($_SESSION["level_kantin"] == 1) {
@@ -292,8 +277,7 @@ while ($record = mysqli_fetch_array($query)) {
                                 ?>
                                     <tr>
                                         <th scope="row"><?php echo $id_nomor++ ?></th>
-                                        <td><?php echo $row['username'] ?></td>
-                                        <td><?php echo $row['password'] ?></td>
+                                        <td><?php echo htmlspecialchars($row['username'], ENT_QUOTES, 'UTF-8') ?></td>
                                         <td><?php
                                             if ($row['level'] == 1) {
                                                 echo "Admin";

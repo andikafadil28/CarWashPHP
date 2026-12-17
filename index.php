@@ -12,6 +12,14 @@ if (isset($_GET['x']) && $_GET['x'] == 'home') {
 } elseif (isset($_GET['x']) && $_GET['x'] == 'orderitem') {
     $page = 'order_item.php';
     include "main.php";
+} elseif (isset($_GET['x']) && $_GET['x'] === 'split') {
+    if (($_SESSION['level_kantin'] ?? null) == 1) {
+        $page = 'split.php';
+        include "main.php";
+    } else {
+        http_response_code(403);
+        exit('Forbidden');
+    }
 } elseif (isset($_GET['x']) && $_GET['x'] == 'user') {
     if ($_SESSION["level_kantin"] == 1) {
         $page = 'user.php';
@@ -31,31 +39,13 @@ if (isset($_GET['x']) && $_GET['x'] == 'home') {
 } elseif (isset($_GET['x']) && $_GET['x'] == 'laporan') {
     $page = 'laporan.php';
     include "main.php";
-} elseif (isset($_GET['x']) && $_GET['x'] == 'history') {
-    $page = 'history.php';
-    include "main.php";
-} elseif (isset($_GET['x']) && $_GET['x'] == 'laporanrs') {
-    $page = 'laporan_rs.php';
-    include "main.php";
-} elseif (isset($_GET['x']) && $_GET['x'] == 'laporantoko') {
-    $page = 'laporan_toko.php';
-    include "main.php";
-} elseif (isset($_GET['x']) && $_GET['x'] == 'rekapmenurs') {
-    $page = 'rekapmenurs.php';
-    include "main.php";
-} elseif (isset($_GET['x']) && $_GET['x'] == 'rekaprs') {
-    $page = 'rekaprs.php';
-    include "main.php";
-} elseif (isset($_GET['x']) && $_GET['x'] == 'rekapkeuangan') {
-    $page = 'laporan_keuangan.php';
-    include "main.php";
-} elseif (isset($_GET['x']) && $_GET['x'] == 'rekapkeuanganmenu') {
-    $page = 'laporan_keuangan_menu.php';
-    include "main.php";
-} elseif (isset($_GET['x']) && $_GET['x'] == 'login') {
+} elseif (isset($_GET['x']) && $_GET['x'] === 'login') {
     include "login.php";
-} elseif (isset($_GET['x']) && $_GET['x'] == 'logout') {
+} elseif (isset($_GET['x']) && $_GET['x'] === 'logout') {
     include "validate/validate_logout.php";
+} elseif (in_array($_GET['x'] ?? '', ['history', 'laporanrs', 'laporantoko', 'rekapmenurs', 'rekaprs', 'rekapkeuangan', 'rekapkeuanganmenu'], true)) {
+    http_response_code(404);
+    include "404.html";
 } else {
     include "main.php";
 }

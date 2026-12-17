@@ -1,4 +1,6 @@
 <?php
+http_response_code(404);
+exit('Halaman laporan legacy dinonaktifkan.');
 include "Database/connect.php";
 date_default_timezone_set("Asia/Jakarta");
 
