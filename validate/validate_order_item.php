@@ -6,8 +6,9 @@ include "../Database/connect.php";
 require_once "../inc/split.php";
 
 $kodeorder = $_POST['kode_order'] ?? '';
-$menu = filter_input(INPUT_POST, 'menu', FILTER_VALIDATE_INT);
-$jumlah = filter_input(INPUT_POST, 'jumlah', FILTER_VALIDATE_INT);
+$submittedItems = $_POST['items'] ?? [];
+$is_multi_item = isset($_POST['input_order_item_proses']) && is_array($submittedItems);
+$itemsToAdd = [];
 $catatan_order = substr(trim((string) ($_POST['catatan_order'] ?? '')), 0, 255);
 $is_addon = isset($_POST['input_addon_proses']);
 $redirect = '../?x=orderitem&kode_order=' . urlencode($kodeorder)
@@ -18,8 +19,26 @@ $redirect = '../?x=orderitem&kode_order=' . urlencode($kodeorder)
     . '&ukuran_Kendaraan=' . urlencode($_POST['ukuran_Kendaraan'] ?? '');
 
 try {
-    if ((!isset($_POST['input_order_item_proses']) && !$is_addon) || !$menu || !$jumlah || $jumlah < 1 || $jumlah > 10000) {
+    if ($is_multi_item) {
+        foreach ($submittedItems as $submittedItem) {
+            $menuId = filter_var($submittedItem['menu'] ?? null, FILTER_VALIDATE_INT);
+            $quantity = filter_var($submittedItem['jumlah'] ?? null, FILTER_VALIDATE_INT);
+            if (!$menuId || !$quantity || $quantity < 1 || $quantity > 10000) {
+                throw new InvalidArgumentException('Pilih layanan dan jumlah yang valid untuk setiap baris.');
+            }
+            $itemsToAdd[] = ['menu' => $menuId, 'jumlah' => $quantity];
+        }
+    } else {
+        $menu = filter_input(INPUT_POST, 'menu', FILTER_VALIDATE_INT);
+        $jumlah = filter_input(INPUT_POST, 'jumlah', FILTER_VALIDATE_INT);
+        if ($menu && $jumlah && $jumlah > 0 && $jumlah <= 10000) $itemsToAdd[] = ['menu' => $menu, 'jumlah' => $jumlah];
+    }
+    if ((!isset($_POST['input_order_item_proses']) && !$is_addon) || !$itemsToAdd) {
         throw new InvalidArgumentException('Item atau jumlah tidak valid.');
+    }
+    $menuIds = array_column($itemsToAdd, 'menu');
+    if (count($menuIds) !== count(array_unique($menuIds))) {
+        throw new InvalidArgumentException('Layanan yang sama dipilih lebih dari sekali. Gabungkan jumlahnya dalam satu baris.');
     }
     mysqli_begin_transaction($conn);
     $transactionStarted = true;
@@ -44,30 +63,33 @@ try {
 
     $tarifStmt = mysqli_prepare($conn, "SELECT bill_PT + bill_Karyawan AS harga FROM tb_tarif WHERE id = ? AND status = 1");
     if (!$tarifStmt) throw new RuntimeException(mysqli_error($conn));
-    mysqli_stmt_bind_param($tarifStmt, 'i', $menu);
-    mysqli_stmt_execute($tarifStmt);
-    $tarif = mysqli_fetch_assoc(mysqli_stmt_get_result($tarifStmt));
-    mysqli_stmt_close($tarifStmt);
-    if (!$tarif) throw new InvalidArgumentException('Tarif tidak tersedia.');
-
-    $allocations = split_allocate((float) $tarif['harga'], $parties);
-    $shareAmounts = array_values($allocations);
-    if (count($shareAmounts) !== 2) throw new RuntimeException('Skema saat ini hanya mendukung dua pihak.');
-    $harga_satuan = (float) $tarif['harga'];
-    $nominal_pt = $shareAmounts[0];
-    $nominal_karyawan = $shareAmounts[1];
     $version = split_version($conn);
     $duplicateStmt = mysqli_prepare($conn, "SELECT 1 FROM tb_list_order WHERE kode_order = ? AND tarif = ? FOR UPDATE");
     if (!$duplicateStmt) throw new RuntimeException(mysqli_error($conn));
-    mysqli_stmt_bind_param($duplicateStmt, 'si', $kodeorder, $menu);
-    mysqli_stmt_execute($duplicateStmt);
-    if (mysqli_stmt_get_result($duplicateStmt)->num_rows > 0) throw new InvalidArgumentException('Item sudah terdaftar dalam order ini.');
-    mysqli_stmt_close($duplicateStmt);
-
     $stmt = mysqli_prepare($conn, "INSERT INTO tb_list_order (kode_order, tarif, jumlah, catatan_order, status, harga_satuan, nominal_pt, nominal_karyawan, versi_split) VALUES (?, ?, ?, ?, '0', ?, ?, ?, ?)");
     if (!$stmt) throw new RuntimeException(mysqli_error($conn));
-    mysqli_stmt_bind_param($stmt, 'sisddddi', $kodeorder, $menu, $jumlah, $catatan_order, $harga_satuan, $nominal_pt, $nominal_karyawan, $version);
-    if (!mysqli_stmt_execute($stmt)) throw new RuntimeException(mysqli_stmt_error($stmt));
+    foreach ($itemsToAdd as $orderItem) {
+        $menu = $orderItem['menu'];
+        $jumlah = $orderItem['jumlah'];
+        mysqli_stmt_bind_param($duplicateStmt, 'si', $kodeorder, $menu);
+        mysqli_stmt_execute($duplicateStmt);
+        if (mysqli_stmt_get_result($duplicateStmt)->num_rows > 0) {
+            throw new InvalidArgumentException('Salah satu layanan sudah ada di order. Edit jumlah dari daftar layanan.');
+        }
+        $tarifStmt->bind_param('i', $menu);
+        $tarifStmt->execute();
+        $tarif = mysqli_fetch_assoc(mysqli_stmt_get_result($tarifStmt));
+        if (!$tarif) throw new InvalidArgumentException('Salah satu tarif tidak tersedia.');
+        $shares = array_values(split_allocate((float) $tarif['harga'], $parties));
+        if (count($shares) !== 2) throw new RuntimeException('Skema saat ini hanya mendukung dua pihak.');
+        $harga_satuan = (float) $tarif['harga'];
+        $nominal_pt = $shares[0];
+        $nominal_karyawan = $shares[1];
+        mysqli_stmt_bind_param($stmt, 'sisddddi', $kodeorder, $menu, $jumlah, $catatan_order, $harga_satuan, $nominal_pt, $nominal_karyawan, $version);
+        if (!mysqli_stmt_execute($stmt)) throw new RuntimeException(mysqli_stmt_error($stmt));
+    }
+    mysqli_stmt_close($duplicateStmt);
+    mysqli_stmt_close($tarifStmt);
     mysqli_stmt_close($stmt);
     mysqli_commit($conn);
     $transactionStarted = false;

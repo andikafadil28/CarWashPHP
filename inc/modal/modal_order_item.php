@@ -4,7 +4,7 @@
       <div class="modal-dialog modal-lg modal-fullscreen-md-down">
             <div class="modal-content">
                   <div class="modal-header">
-                        <h1 class="modal-title fs-5" id="staticBackdropLabel">Tambah Layanan Cuci Kendaraan</h1>
+                        <h1 class="modal-title fs-5" id="staticBackdropLabel">Tambah Layanan</h1>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                   </div>
                   <div class="modal-body">
@@ -18,83 +18,81 @@
                               <input type="hidden" name="catatan" value="<?php echo $catatan ?>">
                               <input type="hidden" name="jenis_Kendaraan" value="<?php echo $jenis_Kendaraan ?>">
                               <input type="hidden" name="ukuran_Kendaraan" value="<?php echo $ukuran_Kendaraan ?>">
-                              <div class="row mt-3">
-                                    <div class="col-lg-6">
-                                          <div class="form-floating mb-3">
-                                                <select class="form-select select2" name="menu" id="menu-pilihan"
-                                                      data-placeholder="Pilih Layanan" style="width:100%">
-                                                      <option value=""></option>
-                                                      <?php
-                                                      foreach ($menu_options as $value) {
-                                                      ?>
-                                                            <option value="<?php echo $value['id'] ?>">
-                                                                  <?php echo $value['nama'] ?>
-                                                            </option>
-                                                      <?php
-                                                      }
-                                                      ?>
+                              <div id="order-item-rows" class="vstack gap-2 pt-2">
+                                    <div class="row g-2 align-items-center order-item-row">
+                                          <div class="col-12 col-md-7">
+                                                <select class="form-select" name="items[0][menu]" required>
+                                                      <option value="">Pilih layanan...</option>
+                                                      <?php foreach ($menu_options as $value) { ?>
+                                                            <option value="<?php echo (int) $value['id'] ?>"><?php echo htmlspecialchars($value['nama'], ENT_QUOTES, 'UTF-8') ?></option>
+                                                      <?php } ?>
                                                 </select>
-
                                           </div>
-                                    </div>
-
-                              </div>
-
-                              <div class="row mb-3">
-                                    <div class="col-lg-4">
-                                          <div class="form-floating">
-                                                <input type="number" class="form-control" id="floatingJumlah"
-                                                      placeholder="Masukan Jumlah" name="jumlah" required>
-                                                <label for="floatingJumlah">Jumlah Kendaraan</label>
-                                                <div class="invalid-feedback">
-                                                      Qty tidak boleh kosong
-                                                </div>
+                                          <div class="col-8 col-md-3">
+                                                <input type="number" class="form-control" name="items[0][jumlah]" min="1" value="1" aria-label="Jumlah" required>
+                                          </div>
+                                          <div class="col-4 col-md-2 d-grid">
+                                                <button type="button" class="btn btn-outline-danger remove-order-item" aria-label="Hapus layanan" disabled>&times;</button>
                                           </div>
                                     </div>
                               </div>
-
-                              <!-- Pastikan jQuery dan Select2 CSS/JS sudah diload di layout (CDN atau lokal) -->
+                              <button type="button" class="btn btn-sm btn-outline-primary mt-3" id="add-order-item">+ Tambah layanan</button>
+                              <div class="form-floating mt-3">
+                                    <input type="text" class="form-control" id="catatan_order" placeholder="Catatan opsional" name="catatan_order">
+                                    <label for="catatan_order">Catatan (opsional)</label>
+                              </div>
+                              <template id="order-item-row-template">
+                                    <div class="row g-2 align-items-center order-item-row">
+                                          <div class="col-12 col-md-7">
+                                                <select class="form-select" required>
+                                                      <option value="">Pilih layanan...</option>
+                                                      <?php foreach ($menu_options as $value) { ?>
+                                                            <option value="<?php echo (int) $value['id'] ?>"><?php echo htmlspecialchars($value['nama'], ENT_QUOTES, 'UTF-8') ?></option>
+                                                      <?php } ?>
+                                                </select>
+                                          </div>
+                                          <div class="col-8 col-md-3"><input type="number" class="form-control" min="1" value="1" aria-label="Jumlah" required></div>
+                                          <div class="col-4 col-md-2 d-grid"><button type="button" class="btn btn-outline-danger remove-order-item" aria-label="Hapus layanan">&times;</button></div>
+                                    </div>
+                              </template>
                               <script>
-                                    (function($) {
-                                          $(function() {
-                                                function initMenuSelect($modal) {
-                                                      var $sel = $modal.find('#menu-pilihan');
-                                                      if ($sel.length && !$sel.hasClass('select2-initialized')) {
-                                                            $sel.select2({
-                                                                  placeholder: $sel.data('placeholder') || 'Pilih Layanan',
-                                                                  allowClear: true,
-                                                                  width: '100%',
-                                                                  dropdownParent: $modal.find('.modal-content')
-                                                            });
-                                                            $sel.addClass('select2-initialized');
-                                                      }
-                                                }
-
-                                                // Inisialisasi saat modal dibuka
-                                                $('#tambahItem').on('shown.bs.modal', function() {
-                                                      initMenuSelect($(this));
-                                                });
-
-                                                // Jika modal mungkin sudah terbuka saat load
-                                                initMenuSelect($('#tambahItem'));
+                                    (() => {
+                                          const modal = document.getElementById('tambahItem');
+                                          const rows = document.getElementById('order-item-rows');
+                                          const template = document.getElementById('order-item-row-template');
+                                          let nextIndex = 1;
+                                          document.getElementById('add-order-item').addEventListener('click', () => {
+                                                const row = template.content.firstElementChild.cloneNode(true);
+                                                row.querySelector('select').name = `items[${nextIndex}][menu]`;
+                                                row.querySelector('input').name = `items[${nextIndex}][jumlah]`;
+                                                nextIndex++;
+                                                rows.appendChild(row);
+                                                row.querySelector('select').focus();
+                                                updateRemoveButtons();
                                           });
-                                    })(jQuery);
+                                          rows.addEventListener('click', event => {
+                                                if (event.target.closest('.remove-order-item')) {
+                                                      event.target.closest('.order-item-row').remove();
+                                                      updateRemoveButtons();
+                                                }
+                                          });
+                                          function updateRemoveButtons() {
+                                                rows.querySelectorAll('.remove-order-item').forEach(button => button.disabled = rows.children.length === 1);
+                                          }
+                                          modal.addEventListener('hidden.bs.modal', () => {
+                                                while (rows.children.length > 1) rows.lastElementChild.remove();
+                                                rows.querySelector('select').value = '';
+                                                rows.querySelector('input').value = '1';
+                                                nextIndex = 1;
+                                                updateRemoveButtons();
+                                          });
+                                    })();
                               </script>
-                              <div class="row mb-3">
-                                    <div class="col">
-                                          <div class="form-floating">
-                                                <input type="text" class="form-control" id="catatan_order"
-                                                      placeholder="Masukan Keterangan" name="catatan_order">
-                                                <label for="catatan_order">Catatan</label>
-                                          </div>
-                                    </div>
-                              </div>
 
                               <div class="modal-footer">
                                     <button type="button" class="btn btn-secondary"
                                           data-bs-dismiss="modal">Close</button>
-                                    <button type="submit" class="btn btn-primary"
-                                          name="input_order_item_proses">Simpan</button>
+                                    <button type="submit" class="btn btn-primary">Simpan layanan</button>
                               </div>
                         </form>
                   </div>

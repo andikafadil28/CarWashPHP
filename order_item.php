@@ -94,67 +94,25 @@ while ($record = mysqli_fetch_array($query, MYSQLI_ASSOC)) {
 ?>
 
 <!-- Conten -->
-<div class="container-fluid">
-    <div class="card">
-        <div class="card-header">
-            <i class="bi bi-fork-knife"></i>
-            Detail Transaksi Cuci
+<div class="container-fluid px-0 px-md-3">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
+            <h5 class="mb-0 fw-bold"><i class="bi bi-receipt me-2"></i>Detail transaksi</h5>
+            <a href="order" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali ke transaksi</a>
         </div>
-        <div class="card-body-scrollable">
-            <a href="order" class="btn btn-outline-secondary mb-3"><i class="bi bi-arrow-left me-1"></i> Kembali ke Transaksi</a>
-            <div class="row">
-                <div class="col-lg-3">
-                    <div class="form-floating ">
-                        <input disabled type="text" class="form-control" id="id_order"
-                            value="<?php echo $kode ?>" name="id_order">
-                        <label for="floatingInputGambar">Kode Order</label>
-                    </div>
-                </div>
-                <div class="col-lg-2">
-                    <div class="form-floating ">
-                        <input disabled type="text" class="form-control" id="no_Kendaraan"
-                            value="<?php echo $no_Kendaraan ?>" name="no_Kendaraan">
-                        <label for="floatingInputGambar">Nomor Kendaraan</label>
-                    </div>
-                </div>
-                <div class="col-lg-3">
-                    <div class="form-floating ">
-                        <input disabled type="text" class="form-control" id="pelanggan"
-                            value="<?php echo $customer ?>" name="pelanggan">
-                        <label for="floatingInputGambar">Pelanggan</label>
-                    </div>
-                </div>
+        <div class="card-body p-3 p-md-4">
+            <div class="row g-2 mb-4">
+                <div class="col-6 col-lg-3"><div class="border rounded p-2 h-100"><div class="small text-muted">Kode order</div><strong class="text-break"><?php echo htmlspecialchars((string) $kode, ENT_QUOTES, 'UTF-8') ?></strong></div></div>
+                <div class="col-6 col-lg-2"><div class="border rounded p-2 h-100"><div class="small text-muted">No. kendaraan</div><strong><?php echo htmlspecialchars((string) $no_Kendaraan, ENT_QUOTES, 'UTF-8') ?></strong></div></div>
+                <div class="col-6 col-lg-3"><div class="border rounded p-2 h-100"><div class="small text-muted">Pelanggan</div><strong><?php echo htmlspecialchars((string) $customer, ENT_QUOTES, 'UTF-8') ?></strong></div></div>
+                <div class="col-6 col-lg-2"><div class="border rounded p-2 h-100"><div class="small text-muted">Kendaraan</div><strong><?php echo htmlspecialchars((string) ($jenis_Kendaraan . ' / ' . $ukuran_Kendaraan), ENT_QUOTES, 'UTF-8') ?></strong></div></div>
+                <div class="col-12 col-lg-2"><div class="border rounded p-2 h-100"><div class="small text-muted">Catatan</div><span><?php echo htmlspecialchars((string) ($catatan !== '' ? $catatan : '-'), ENT_QUOTES, 'UTF-8') ?></span></div></div>
             </div>
-
-            <div class="row mt-3">
-                <div class="col-lg-3">
-                    <div class="form-floating ">
-                        <input disabled type="text" class="form-control" id="jenis_Kendaraan"
-                            value="<?php echo $jenis_Kendaraan ?>" name="jenis_Kendaraan">
-                        <label for="jenis_Kendaraan">Jenis Kendaraan</label>
-                    </div>
-                </div>
-                <div class="col-lg-3">
-                    <div class="form-floating ">
-                        <input disabled type="text" class="form-control" id="ukuran_Kendaraan"
-                            value="<?php echo $ukuran_Kendaraan ?>" name="ukuran_Kendaraan">
-                        <label for="ukuran_Kendaraan">Ukuran Kendaraan</label>
-                    </div>
-                </div>
-                <div class="col-lg-6">
-                    <div class="form-floating ">
-                        <input disabled type="text" class="form-control" id="toko"
-                            value="<?php echo $catatan ?>" name="catatan">
-                        <label for="floatingInputGambar">Catatan Order</label>
-                    </div>
-                </div>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <h6 class="mb-0 fw-bold">Layanan dalam order</h6>
+                <?php if (!$order_is_paid): ?><button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#tambahItem"><i class="bi bi-plus-lg me-1"></i>Tambah layanan</button><?php endif; ?>
             </div>
-
-            <div class="row mt-3">
-                <div class="col">
-
-                </div>
-                <div class="row mt-3">
+            <div class="row mt-0">
                     <?php
                     if (!$order_is_paid) include "inc/modal/modal_order_item.php";
                     ?>
@@ -169,7 +127,6 @@ while ($record = mysqli_fetch_array($query, MYSQLI_ASSOC)) {
                                         <th scope="col">Layanan</th>
                                         <th scope="col">Tarif</th>
                                         <th scope="col">Jumlah</th>
-                                        <th scope="col">Catatan Layanan</th>
                                         <th scope="col">Total</th>
                                         <th scope="col">Aksi</th>
                                     </tr>
@@ -191,7 +148,6 @@ while ($record = mysqli_fetch_array($query, MYSQLI_ASSOC)) {
                                                 ?>
                                             </td>
                                             <td><?php echo $row['jumlah'] ?></td>
-                                            <td><?php echo $row['catatan_order'] ?></td>
                                             <td>
                                                 <?php
                                                 if (isset($row['jenis_menu']) && (int)$row['jenis_menu'] === 3) {
@@ -227,7 +183,7 @@ while ($record = mysqli_fetch_array($query, MYSQLI_ASSOC)) {
                                     }
                                     ?>
                                     <tr>
-                                        <td class="fw-bold" colspan="4">
+                                        <td class="fw-bold" colspan="3">
                                             Total Harga
                                         </td>
                                         <td class="fw-bold">
@@ -247,7 +203,7 @@ while ($record = mysqli_fetch_array($query, MYSQLI_ASSOC)) {
                                     </tr>
 
                                     <tr>
-                                        <td colspan="4" class="fw-bold">
+                                        <td colspan="3" class="fw-bold">
                                             Grand Total
                                         </td>
                                         <td class="fw-bold">
@@ -286,8 +242,7 @@ while ($record = mysqli_fetch_array($query, MYSQLI_ASSOC)) {
                         if ($_SESSION["level_kantin"] == 1) {
                         ?>
                             <?php if (!$order_is_paid): ?>
-                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tambahItem"><i class="bi bi-plus-square-dotted"></i> Item</button>
-                                <button class="btn btn-info" data-bs-toggle="modal" data-bs-target="#tambahAddon"><i class="bi bi-plus-square-dotted"></i> Addon</button>
+                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tambahItem"><i class="bi bi-plus-square-dotted"></i> Tambah layanan</button>
                                 <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#bayar"><i class="bi bi-cash-coin"></i> Bayar</button>
                             <?php endif; ?>
                             <button class="btn btn-info" onclick="printStruk()"><i class="bi bi-printer"></i> Print Struk</button>
@@ -305,8 +260,7 @@ while ($record = mysqli_fetch_array($query, MYSQLI_ASSOC)) {
                             }
                         ?>
                             <?php if (!$order_is_paid): ?>
-                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tambahItem"><i class="bi bi-plus-square-dotted"></i> Item</button>
-                                <button class="btn btn-info" data-bs-toggle="modal" data-bs-target="#tambahAddon"><i class="bi bi-plus-square-dotted"></i> Addon</button>
+                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tambahItem"><i class="bi bi-plus-square-dotted"></i> Tambah layanan</button>
                                 <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#bayar"><i class="bi bi-cash-coin"></i> Bayar</button>
                             <?php endif; ?>
                             <button class="btn btn-info<?php echo $order_is_paid ? '' : ' disabled'; ?>" onclick="if(<?php echo $order_is_paid ? 'true' : 'false'; ?>) printStruk()"><i class="bi bi-printer"></i> Print Struk</button>

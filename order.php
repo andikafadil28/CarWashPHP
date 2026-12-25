@@ -5,13 +5,10 @@ date_default_timezone_set("Asia/Jakarta");
 $where_clause = "";
 $jenis_filter = "";
 // $sel_kategori = mysqli_query($conn, "SELECT id_kategor i,kategori_menu FROM tb_kategori_menu");
-$query2 = mysqli_query($conn, "select * from tb_tarif");
-
-
-// var_dump($result);
-// exit();
-while ($record2 = mysqli_fetch_array($query2)) {
-    $result2[] = $record2;
+$vehicle_types = [];
+$vehicle_query = mysqli_query($conn, "SELECT DISTINCT jenis_Kendaraan FROM tb_order WHERE jenis_Kendaraan <> '' ORDER BY jenis_Kendaraan");
+if ($vehicle_query) {
+    while ($vehicle = mysqli_fetch_assoc($vehicle_query)) $vehicle_types[] = $vehicle['jenis_Kendaraan'];
 }
 
 
@@ -25,33 +22,22 @@ while ($record2 = mysqli_fetch_array($query2)) {
             </h4>
         </div>
         <div class="card-body p-4">
-            <div class="mb-4">
-                <form method="POST">
-                    <div class="row g-3 align-items-end">
-                        <div class="col-12 col-md-4 col-lg-3">
-                            <label for="kios_filter" class="form-label fw-semibold">Jenis Kendaraan</label>
-                            <select class="form-select" id="jenis_filter" name="jenis_filter">
-                                <option selected hidden>Pilih</option>
-                                <option value="all">Semua Kendaraan</option>
-                                <?php
-                                foreach ($result2 as $row2) {
-                                    $selected = (isset($_POST['jenis_filter']) && $_POST['jenis_filter'] == $row2['jenis_Kendaraan']) ? 'selected' : '';
-                                ?>
-                                    <option value="<?php echo $row2['jenis_Kendaraan'] ?>" <?php echo $selected; ?>>
-                                        <?php echo $row2['jenis_Kendaraan'] ?>
-                                    </option>
-                                <?php
-                                }
-                                ?>
-                            </select>
-                        </div>
-                        <div class="col-12 col-md-3 col-lg-2 d-grid">
-                            <button type="submit" class="btn btn-primary" name="filter" value="filter">
-                                <i class="bi bi-funnel-fill me-1"></i> Filter
-                            </button>
-                        </div>
+            <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+                <form method="POST" class="d-flex align-items-end gap-2">
+                    <div>
+                        <label for="jenis_filter" class="form-label fw-semibold mb-1">Jenis kendaraan</label>
+                        <select class="form-select" id="jenis_filter" name="jenis_filter">
+                            <option value="all" <?php echo (!isset($_POST['jenis_filter']) || $_POST['jenis_filter'] === 'all') ? 'selected' : ''; ?>>Semua kendaraan</option>
+                            <?php foreach ($vehicle_types as $vehicle_type) { ?>
+                                <option value="<?php echo htmlspecialchars($vehicle_type, ENT_QUOTES, 'UTF-8') ?>" <?php echo (($_POST['jenis_filter'] ?? '') === $vehicle_type) ? 'selected' : ''; ?>><?php echo htmlspecialchars($vehicle_type, ENT_QUOTES, 'UTF-8') ?></option>
+                            <?php } ?>
+                        </select>
                     </div>
+                    <button type="submit" class="btn btn-outline-primary" name="filter" value="filter"><i class="bi bi-funnel me-1"></i>Filter</button>
                 </form>
+                <button class="btn btn-success fw-semibold" data-bs-toggle="modal" data-bs-target="#ModalTambah">
+                    <i class="bi bi-plus-lg me-1"></i> Buat order
+                </button>
             </div>
 
             <div class="row">
@@ -103,11 +89,6 @@ while ($record2 = mysqli_fetch_array($query2)) {
                 }
                 $_SESSION['new_order_code'] = date('ymdHis') . strtoupper(bin2hex(random_bytes(4)));
                 ?>
-                <div class="col d-flex justify-content-end mb-3">
-                    <button class="btn btn-success fw-bold" data-bs-toggle="modal" data-bs-target="#ModalTambah">
-                        <i class="bi bi-plus-circle-fill me-1"></i> Tambah Order
-                    </button>
-                </div>
                 <?php
                 include "inc/modal/modal_order.php"
                 ?>

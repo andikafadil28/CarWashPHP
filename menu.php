@@ -31,20 +31,10 @@ while ($record = mysqli_fetch_array($query)) {
         </div>
         <div class="card-body-scrollable">
             <div class="row">
-                <?php
-                if ($_SESSION["level_kantin"] == 1) {
-                ?>
-                    <div class="col d-flex justify-content-end mb-3">
-                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#ModalTambah">Tambah Tarif</button>
-                    </div>
-                <?php
-                } else {
-                }
-                ?>
-                <div class="col-12 mb-3">
+                <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
                     <form method="post" class="d-flex align-items-end gap-2">
                         <div>
-                            <label for="status_filter" class="form-label mb-1">Filter Status</label>
+                            <label for="status_filter" class="form-label mb-1">Status tarif</label>
                             <select class="form-select" id="status_filter" name="status_filter">
                                 <option value="all" <?php echo ($status_filter === 'all') ? 'selected' : ''; ?>>Semua</option>
                                 <option value="1" <?php echo ($status_filter === '1') ? 'selected' : ''; ?>>Aktif</option>
@@ -52,15 +42,18 @@ while ($record = mysqli_fetch_array($query)) {
                             </select>
                         </div>
                         <div>
-                            <button type="submit" class="btn btn-secondary">Terapkan</button>
+                            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-funnel me-1"></i>Filter</button>
                         </div>
                     </form>
+                    <?php if ($_SESSION["level_kantin"] == 1) { ?>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#ModalTambah"><i class="bi bi-plus-lg me-1"></i>Tambah tarif</button>
+                    <?php } ?>
                 </div>
 
                 <!-- Modal tambah menu -->
                 <div class="modal fade" id="ModalTambah" data-bs-backdrop="static" data-bs-keyboard="false"
                     tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
-                    <div class="modal-dialog modal-xl modal-fullscreen-md-down">
+                    <div class="modal-dialog modal-lg modal-dialog-centered modal-fullscreen-md-down">
                         <div class="modal-content">
                             <div class="modal-header">
                                 <h1 class="modal-title fs-5" id="staticBackdropLabel">Tambah Tarif</h1>
@@ -82,8 +75,8 @@ while ($record = mysqli_fetch_array($query)) {
                                             <small class="text-muted">Foto opsional, boleh dikosongkan.</small>
                                         </div>
                                     </div> -->
-                                    <div class="row mt-3">
-                                        <div class="col">
+                                    <div class="row g-3">
+                                        <div class="col-12">
                                             <div class="form-floating">
                                                 <input type="text" class="form-control" id="floatingNama"
                                                     placeholder="Masukan Nama" name="nama_tarif" required>
@@ -94,8 +87,8 @@ while ($record = mysqli_fetch_array($query)) {
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="row mt-3">
-                                        <div class="col">
+                                    <div class="row g-3 mt-0">
+                                        <div class="col-12">
                                             <div class="form-floating">
                                                 <input type="text" class="form-control" id="floatingKeterangan"
                                                     placeholder="Masukan Keterangan" name="keterangan">
@@ -103,32 +96,21 @@ while ($record = mysqli_fetch_array($query)) {
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="row mt-3">
-
-                                        <div class="col lg-4">
-                                            <div class="form-floating mt-3">
-                                                <input type="number" class="form-control" id="floatingHarga"
-                                                    placeholder="Masukan Harga" name="harga_PT" required>
-                                                <label for="floatingHarga">Harga PT</label>
-                                                <div class="invalid-feedback">
-                                                    Harga tidak boleh kosong
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="col lg-4">
-                                            <div class="form-floating mt-3">
-                                                <input type="number" class="form-control" id="floatingStok"
-                                                    placeholder="Masukan Stok" name="harga_Karyawan" required>
-                                                <label for="floatingStok">Harga Karyawan</label>
+                                    <div class="row g-3 mt-0">
+                                        <div class="col-12">
+                                            <div class="form-floating">
+                                                <input type="number" class="form-control" id="floatingHargaTambah"
+                                                    placeholder="Masukan Harga" name="harga" min="0" step="0.01" required>
+                                                <label for="floatingHargaTambah">Harga</label>
                                                 <div class="invalid-feedback">
                                                     Harga tidak boleh kosong
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="row mt-3">
-                                        <div class="col lv-6">
-                                            <div class="form-floating mt-3">
+                                    <div class="row g-3 mt-0">
+                                        <div class="col-12 col-md-6">
+                                            <div class="form-floating">
                                                 <select class="form-select" aria-label="Default select example"
                                                     name="ukuran_Kendaraan" required>
                                                     <option selected hidden value="">Pilih Ukuran Kendaraan</option>
@@ -136,21 +118,21 @@ while ($record = mysqli_fetch_array($query)) {
                                                     <option value="Sedang">Sedang</option>
                                                     <option value="Kecil">Kecil</option>
                                                 </select>
-                                                <label for="floatingKategori">Kategori Ukuran</label>
+                                                <label for="floatingUkuranTambah">Ukuran Kendaraan</label>
                                                 <div class="invalid-feedback">
                                                     Jenis Menu tidak boleh kosong
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="col lg-6">
-                                            <div class="form-floating mt-3">
+                                        <div class="col-12 col-md-6">
+                                            <div class="form-floating">
                                                 <select class="form-select" aria-label="Default select example"
                                                     name="jenis_Kendaraan" required>
                                                     <option selected hidden value="">Pilih Jenis Kendaraan</option>
                                                     <option value="Mobil">Mobil</option>
                                                     <option value="Motor">Motor</option>
                                                 </select>
-                                                <label for="floatingKategori">Kategori Kendaraan</label>
+                                                <label for="floatingJenisTambah">Jenis Kendaraan</label>
                                                 <div class="invalid-feedback">
                                                     Jenis Menu tidak boleh kosong
                                                 </div>
@@ -168,7 +150,7 @@ while ($record = mysqli_fetch_array($query)) {
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="modal-footer">
+                                    <div class="modal-footer px-0 pb-0">
                                         <button type="button" class="btn btn-secondary"
                                             data-bs-dismiss="modal">Close</button>
                                         <button type="submit" class="btn btn-primary"
@@ -265,26 +247,13 @@ while ($record = mysqli_fetch_array($query)) {
                                                 </div>
                                             </div>
                                             <div class="row mt-3">
-                                                <div class="col lg-6">
+                                                <div class="col">
                                                     <div class="form-floating mt-3">
-                                                        <input type="number" class="form-control" id="floatingHarga"
-                                                            placeholder="Masukan Harga" name="harga_PT"
-                                                            value="<?php echo $row['bill_PT'] ?>" required>
-                                                        <label for="floatingHarga">Harga</label>
-                                                        <div class="invalid-feedback">
-                                                            Harga tidak boleh kosong
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="col lg-6">
-                                                    <div class="form-floating mt-3">
-                                                        <input type="number" class="form-control" id="floatingStok"
-                                                            placeholder="Masukan Stok" name="harga_Karyawan"
-                                                            value="<?php echo $row['bill_Karyawan'] ?>" required>
-                                                        <label for="floatingStok">Margin</label>
-                                                        <div class="invalid-feedback">
-                                                            Marjin tidak boleh kosong
-                                                        </div>
+                                                        <input type="number" class="form-control" id="floatingHargaEdit<?php echo (int) $row['id']; ?>"
+                                                            placeholder="Masukan Harga" name="harga"
+                                                            value="<?php echo (float) $row['bill_PT'] + (float) $row['bill_Karyawan'] ?>" min="0" step="0.01" required>
+                                                        <label for="floatingHargaEdit<?php echo (int) $row['id']; ?>">Harga</label>
+                                                        <div class="invalid-feedback">Harga tidak boleh kosong</div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -435,26 +404,11 @@ while ($record = mysqli_fetch_array($query)) {
                                                 </div>
                                             </div>
                                             <div class="row mt-3">
-                                                <div class="col lg-6">
+                                                <div class="col">
                                                     <div class="form-floating mt-3">
-                                                        <input type="number" class="form-control" id="floatingHarga"
-                                                            placeholder="Masukan Harga" name="harga_PT"
-                                                            value="<?php echo $row['bill_PT'] ?>" disabled>
-                                                        <label for="floatingHarga">Harga</label>
-                                                        <div class="invalid-feedback">
-                                                            Harga tidak boleh kosong
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="col lg-6">
-                                                    <div class="form-floating mt-3">
-                                                        <input type="number" class="form-control" id="floatingStok"
-                                                            placeholder="Masukan Stok" name="harga_Karyawan"
-                                                            value="<?php echo $row['bill_Karyawan'] ?>" disabled>
-                                                        <label for="floatingStok">Margin</label>
-                                                        <div class="invalid-feedback">
-                                                            Marjin tidak boleh kosong
-                                                        </div>
+                                                        <input type="number" class="form-control" id="floatingHargaLihat<?php echo (int) $row['id']; ?>"
+                                                            value="<?php echo (float) $row['bill_PT'] + (float) $row['bill_Karyawan'] ?>" disabled>
+                                                        <label for="floatingHargaLihat<?php echo (int) $row['id']; ?>">Harga</label>
                                                     </div>
                                                 </div>
                                             </div>
@@ -489,9 +443,7 @@ while ($record = mysqli_fetch_array($query)) {
                                     <th scope="col">Keterangan</th>
                                     <th scope="col">Ukuran Kendaraan</th>
                                     <th scope="col">Jenis Kendaraan</th>
-                                    <th scope="col">Harga PT</th>
-                                    <th scope="col">Harga Karyawan</th>
-                                    <th scope="col">Total</th>
+                                    <th scope="col">Harga</th>
                                     <th scope="col">Status</th>
                                     <?php
                                     if ($_SESSION["level_kantin"] == 1) {
@@ -514,8 +466,6 @@ while ($record = mysqli_fetch_array($query)) {
                                         <td><?php echo $row['keterangan_tarif'] ?></td>
                                         <td><?php echo $row['ukuran_Kendaraan'] ?></td>
                                         <td><?php echo $row['jenis_Kendaraan'] ?></td>
-                                        <td><?php echo $row['bill_PT'] ?></td>
-                                        <td><?php echo $row['bill_Karyawan'] ?></td>
                                         <td><?php echo $row['bill_PT'] + $row['bill_Karyawan'] ?></td>
                                         <td>
                                             <?php if ((int) ($row['status'] ?? 0) === 1) { ?>
