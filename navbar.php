@@ -18,8 +18,8 @@
 <nav class="navbar navbar-expand navbar-light topbar mb-4 shadow carwash-topbar">
 
       <!-- Sidebar Toggle (Topbar) -->
-      <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
-            <i class="fa fa-bars"></i>
+      <button id="sidebarToggleTop" class="btn btn-link rounded-circle mr-3" type="button" aria-label="Buka atau tutup navigasi" title="Buka atau tutup navigasi">
+            <i class="bi bi-list fs-4"></i>
       </button>
 
      

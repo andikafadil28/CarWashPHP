@@ -76,7 +76,9 @@ if (isset($_POST['filter'])) {
 // Jalankan query utama
 $query = mysqli_query($conn, $query_string);
 if (!$query) {
-    die("Query Error: " . mysqli_error($conn));
+    error_log('Partner summary query failed: ' . mysqli_error($conn));
+    http_response_code(500);
+    die('Rekap tidak dapat dimuat saat ini. Coba lagi nanti.');
 }
 
 $result = [];

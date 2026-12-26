@@ -35,7 +35,7 @@ if (isset($_POST['delete_order_item'])) {
         $ownsItem = mysqli_stmt_get_result($ownerStmt)->num_rows > 0;
         mysqli_stmt_close($ownerStmt);
         if (!$ownsItem) { mysqli_rollback($conn); http_response_code(404); exit('Item tidak ditemukan.'); }
-        $paidStmt = mysqli_prepare($conn, "SELECT 1 FROM tb_bayar WHERE id_bayar = ? LIMIT 1");
+        $paidStmt = mysqli_prepare($conn, "SELECT 1 FROM tb_bayar WHERE id_bayar = ? AND status_pembayaran = 'Lunas' LIMIT 1");
         mysqli_stmt_bind_param($paidStmt, 's', $kodeorder);
         mysqli_stmt_execute($paidStmt);
         $isPaid = mysqli_stmt_get_result($paidStmt)->num_rows > 0;

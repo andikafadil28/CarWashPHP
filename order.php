@@ -14,20 +14,26 @@ if ($vehicle_query) {
 
 ?>
 
-<div class="container-fluid py-4">
-    <div class="card shadow-lg border-0">
-        <div class="card-header bg-dark text-white p-3">
-            <h4 class="mb-0 fw-bold">
-                <i class="bi bi-car-front-fill me-2"></i> Transaksi Cuci Kendaraan
-            </h4>
-        </div>
-        <div class="card-body p-4">
-            <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
-                <form method="POST" class="d-flex align-items-end gap-2">
+<div class="container-fluid py-3" id="order-page">
+    <div class="order-list-panel">
+        <header class="order-list-heading">
+            <div class="d-flex align-items-center gap-3">
+                <span class="order-heading-icon"><i class="bi bi-car-front-fill"></i></span>
+                <div><h1 class="h5 fw-bold mb-1">Transaksi Cuci Kendaraan</h1><p class="text-muted small mb-0">Kelola dan pantau semua data transaksi cuci kendaraan.</p></div>
+            </div>
+            <button class="btn btn-success fw-semibold" data-bs-toggle="modal" data-bs-target="#ModalTambah"><i class="bi bi-plus-lg me-1"></i>Buat Order</button>
+        </header>
+        <div class="order-list-body">
+            <div class="d-flex flex-wrap align-items-end gap-2 mb-3 order-filters">
+                <div class="order-search-control">
+                    <label for="order-search" class="form-label small text-muted mb-1">Cari order</label>
+                    <div class="input-group"><span class="input-group-text"><i class="bi bi-search"></i></span><input id="order-search" type="search" class="form-control" placeholder="Kode, pelanggan, atau nomor kendaraan"><button id="order-search-clear" class="btn btn-outline-secondary" type="button" aria-label="Hapus pencarian" title="Hapus pencarian"><i class="bi bi-x-lg"></i></button></div>
+                </div>
+                <form method="POST" class="d-flex align-items-end gap-2 order-filter-form">
                     <div>
-                        <label for="jenis_filter" class="form-label fw-semibold mb-1">Jenis kendaraan</label>
+                        <label for="jenis_filter" class="form-label small text-muted mb-1">Jenis kendaraan</label>
                         <select class="form-select" id="jenis_filter" name="jenis_filter">
-                            <option value="all" <?php echo (!isset($_POST['jenis_filter']) || $_POST['jenis_filter'] === 'all') ? 'selected' : ''; ?>>Semua kendaraan</option>
+                            <option value="all" <?php echo (!isset($_POST['jenis_filter']) || $_POST['jenis_filter'] === 'all') ? 'selected' : ''; ?>>Semua jenis</option>
                             <?php foreach ($vehicle_types as $vehicle_type) { ?>
                                 <option value="<?php echo htmlspecialchars($vehicle_type, ENT_QUOTES, 'UTF-8') ?>" <?php echo (($_POST['jenis_filter'] ?? '') === $vehicle_type) ? 'selected' : ''; ?>><?php echo htmlspecialchars($vehicle_type, ENT_QUOTES, 'UTF-8') ?></option>
                             <?php } ?>
@@ -35,9 +41,23 @@ if ($vehicle_query) {
                     </div>
                     <button type="submit" class="btn btn-outline-primary" name="filter" value="filter"><i class="bi bi-funnel me-1"></i>Filter</button>
                 </form>
-                <button class="btn btn-success fw-semibold" data-bs-toggle="modal" data-bs-target="#ModalTambah">
-                    <i class="bi bi-plus-lg me-1"></i> Buat order
-                </button>
+            <div style="min-width: 180px;">
+                <label for="order-status-filter" class="form-label small text-muted mb-1">Status pembayaran</label>
+                <select id="order-status-filter" class="form-select">
+                    <option value="">Semua status</option>
+                    <option value="Belum Dibayar">Belum dibayar</option>
+                    <option value="Dibayar">Dibayar</option>
+                </select>
+            </div>
+            <div>
+                <label for="order-date-from" class="form-label small text-muted mb-1">Dari tanggal</label>
+                <input id="order-date-from" type="date" class="form-control">
+            </div>
+            <div>
+                <label for="order-date-to" class="form-label small text-muted mb-1">Sampai tanggal</label>
+                <input id="order-date-to" type="date" class="form-control">
+            </div>
+            <button id="order-filter-clear" class="btn btn-outline-secondary" type="button">Reset filter</button>
             </div>
 
             <div class="row">
@@ -50,7 +70,7 @@ if ($vehicle_query) {
                                              LEFT JOIN user ON user.id = tb_order.kasir
                                              LEFT JOIN tb_list_order ON tb_list_order.kode_order = tb_order.id_order
                                              LEFT JOIN tb_tarif ON tb_tarif.id = tb_list_order.tarif
-                                             LEFT JOIN tb_bayar ON tb_bayar.id_bayar = tb_list_order.kode_order
+                                             LEFT JOIN tb_bayar ON tb_bayar.id_bayar = tb_list_order.kode_order AND tb_bayar.status_pembayaran = 'Lunas'
                                              GROUP BY tb_order.id_order ORDER BY tb_order.waktu_order DESC
                                              LIMIT 250";
                 } else if (isset($_POST['filter']) && isset($_POST['jenis_filter'])) {
@@ -61,7 +81,7 @@ if ($vehicle_query) {
                                              LEFT JOIN user ON user.id = tb_order.kasir
                                              LEFT JOIN tb_list_order ON tb_list_order.kode_order = tb_order.id_order
                                              LEFT JOIN tb_tarif ON tb_tarif.id = tb_list_order.tarif
-                                             LEFT JOIN tb_bayar ON tb_bayar.id_bayar = tb_list_order.kode_order
+                                             LEFT JOIN tb_bayar ON tb_bayar.id_bayar = tb_list_order.kode_order AND tb_bayar.status_pembayaran = 'Lunas'
                                              WHERE tb_order.jenis_Kendaraan = '$jenis_filter'
                                              GROUP BY tb_order.id_order ORDER BY tb_order.waktu_order DESC
                                              LIMIT 250";
@@ -72,7 +92,7 @@ if ($vehicle_query) {
                                              LEFT JOIN user ON user.id = tb_order.kasir
                                              LEFT JOIN tb_list_order ON tb_list_order.kode_order = tb_order.id_order
                                              LEFT JOIN tb_tarif ON tb_tarif.id = tb_list_order.tarif
-                                             LEFT JOIN tb_bayar ON tb_bayar.id_bayar = tb_list_order.kode_order
+                                             LEFT JOIN tb_bayar ON tb_bayar.id_bayar = tb_list_order.kode_order AND tb_bayar.status_pembayaran = 'Lunas'
                                              GROUP BY tb_order.id_order ORDER BY tb_order.waktu_order DESC
                                              LIMIT 250";
                 }
@@ -80,7 +100,9 @@ if ($vehicle_query) {
                 // Eksekusi Query
                 $query = mysqli_query($conn, $query_string);
                 if (!$query) {
-                    die("Query Error: " . mysqli_error($conn));
+                    error_log('Order list query failed: ' . mysqli_error($conn));
+                    http_response_code(500);
+                    die('Daftar order tidak dapat dimuat saat ini. Coba lagi nanti.');
                 }
 
                 $result = [];
@@ -94,55 +116,46 @@ if ($vehicle_query) {
                 ?>
                 <?php
                 if (empty($result)) {
-                    // Notifikasi data kosong yang lebih menarik
-                    echo '<div class="alert alert-warning text-center" role="alert"><i class="bi bi-info-circle me-2"></i> **Tidak ada data order** yang ditemukan.</div>';
+                    $hasOrderFilters = (isset($_POST['filter']) && ($_POST['jenis_filter'] ?? 'all') !== 'all');
+                    if ($hasOrderFilters) {
+                        echo '<div class="border rounded p-4 text-center bg-light"><div class="fs-2 text-muted mb-2"><i class="bi bi-search"></i></div><h6 class="fw-bold">Order tidak ditemukan</h6><p class="text-muted mb-3">Belum ada transaksi untuk jenis kendaraan yang dipilih.</p><form method="post"><input type="hidden" name="jenis_filter" value="all"><button class="btn btn-outline-primary" type="submit" name="filter" value="filter">Tampilkan semua order</button></form></div>';
+                    } else {
+                        echo '<div class="border rounded p-4 text-center bg-light"><div class="fs-2 text-muted mb-2"><i class="bi bi-car-front"></i></div><h6 class="fw-bold">Belum ada order</h6><p class="text-muted mb-3">Mulai transaksi dengan membuat order pertama.</p><button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#ModalTambah"><i class="bi bi-plus-lg me-1"></i>Buat order</button></div>';
+                    }
                 } else {
                 ?>
                     <div class="table-responsive">
-                        <table class="table table-striped table-hover table-bordered caption-top align-middle w-100"
+                        <table class="table table-hover caption-top align-middle w-100 order-list-table"
                             id="table_order">
-                            <caption class="fw-bold">Daftar Transaksi Order</caption>
-                            <thead class="table-dark">
+                            <caption class="visually-hidden">Daftar Transaksi Order</caption>
+                            <thead>
                                 <tr>
-                                    <th scope="col" class="text-center">No</th>
-                                    <th scope="col">Kode Order</th>
-                                    <th scope="col">Pelanggan</th>
-                                    <th scope="col">No Kendaraan</th>
-                                    <!-- <th scope="col" class="text-end">Diskon</th> -->
-                                    <th scope="col" class="text-end">Total Bayar</th>
-                                    <th scope="col">Kasir</th>
-                                    <th scope="col" class="text-center">Status</th>
-                                    <th scope="col">Waktu Order</th>
-                                    <th scope="col">Catatan</th>
-                                    <th scope="col">jenis Kendaraan</th>
-                                    <th scope="col">Ukuran Kendaraan</th>
-                                    <th scope="col" class="text-center">Aksi</th>
+                                    <th scope="col" data-priority="2">Kode Order</th>
+                                    <th scope="col" data-priority="1">Pelanggan</th>
+                                    <th scope="col" data-priority="1">Kendaraan</th>
+                                    <th scope="col" class="text-end" data-priority="2">Total</th>
+                                    <th scope="col" class="text-center" data-priority="2">Pembayaran</th>
+                                    <th scope="col" data-priority="4">Waktu</th>
+                                    <th scope="col" class="text-center" data-priority="1">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <?php
-                                $id_nomor = 1;
                                 foreach ($result as $row) {
                                     $total_bayar_akhir = $row['harganya'] - $row['diskon'];
                                     $is_paid = !empty($row['id_bayar']);
                                     ?>
                                     <tr>
-                                        <th scope="row" class="text-center"><?php echo $id_nomor++ ?></th>
                                         <td class="fw-bold text-primary"><?php echo $row['id_order'] ?></td>
-                                        <td><?php echo $row['pelanggan'] ?></td>
-                                        <td><?php echo $row['no_Kendaraan'] ?></td>
-                                        <!-- <td class="text-end"><?php echo number_format($row['diskon'] ?? 0, 0, ',', '.') ?></td> -->
+                                        <td><?php echo htmlspecialchars((string) $row['pelanggan'], ENT_QUOTES, 'UTF-8') ?></td>
+                                        <td><strong><?php echo htmlspecialchars((string) $row['no_Kendaraan'], ENT_QUOTES, 'UTF-8') ?></strong><small class="d-block text-muted"><?php echo htmlspecialchars((string) ($row['jenis_K'] . ' · ' . $row['ukuran_K']), ENT_QUOTES, 'UTF-8') ?></small></td>
                                         <td class="text-end fw-bold text-success">
                                             <?php echo number_format($total_bayar_akhir, 0, ',', '.') ?>
                                         </td>
-                                        <td><?php echo $row['username'] ?></td>
                                         <td class="text-center">
                                             <?php echo $is_paid ? "<span class='badge bg-success'><i class='bi bi-check-circle-fill me-1'></i> Dibayar</span>" : "<span class='badge bg-danger'><i class='bi bi-x-circle-fill me-1'></i> Belum Dibayar</span>"; ?>
                                         </td>
-                                        <td><?php echo date('d-M-Y H:i', strtotime($row['waktu_order'])) ?></td>
-                                        <td><?php echo $row['catatan'] ?></td>
-                                        <td><?php echo $row['jenis_K'] ?></td>
-                                        <td><?php echo $row['ukuran_K'] ?></td>
+                                        <td data-order="<?php echo htmlspecialchars((string) $row['waktu_order'], ENT_QUOTES, 'UTF-8') ?>"><?php echo date('d-M-Y H:i', strtotime($row['waktu_order'])) ?></td>
                                         
                                         <td class="text-center">
                                             <div class="d-flex justify-content-center">
@@ -230,15 +243,95 @@ if ($vehicle_query) {
                     targets: -1,
                     responsivePriority: 1
                 }],
+                order: [[5, 'desc']],
+                pageLength: 25,
                 language: {
                     // Opsional: ganti ke URL DataTables bahasa Indonesia jika tersedia
                     // url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/id.json' 
                 }
             });
+            const searchInput = document.getElementById('order-search');
+            const clearButton = document.getElementById('order-search-clear');
+            const statusFilter = document.getElementById('order-status-filter');
+            const dateFrom = document.getElementById('order-date-from');
+            const dateTo = document.getElementById('order-date-to');
+            const resetFilters = document.getElementById('order-filter-clear');
+            const statusColumn = 4;
+            const dateColumn = 5;
+            if (searchInput && clearButton) {
+                const searchableColumns = [0, 1, 2];
+                searchInput.addEventListener('input', () => {
+                    searchableColumns.forEach(index => table.column(index).search(searchInput.value));
+                    table.draw();
+                });
+                clearButton.addEventListener('click', () => {
+                    searchInput.value = '';
+                    searchableColumns.forEach(index => table.column(index).search(''));
+                    table.draw();
+                    searchInput.focus();
+                });
+            }
+            if (statusFilter && dateFrom && dateTo && resetFilters) {
+                const filterStorageKey = 'carwash.order.filters';
+                let savedFilters = {};
+                try { savedFilters = JSON.parse(localStorage.getItem(filterStorageKey) || '{}'); } catch (_) {}
+                statusFilter.value = savedFilters.paymentStatus || '';
+                dateFrom.value = savedFilters.dateFrom || '';
+                dateTo.value = savedFilters.dateTo || '';
+                const applyFilters = () => {
+                    table.column(statusColumn).search(statusFilter.value);
+                    const from = dateFrom.value;
+                    const to = dateTo.value;
+                    table.column(dateColumn).search('', false, false);
+                    table.draw();
+                    table.rows({ search: 'applied' }).every(function() {
+                        const row = this.node();
+                        const dateKey = row.cells[dateColumn]?.dataset.order?.slice(0, 10) || '';
+                        row.dataset.orderDate = dateKey;
+                    });
+                    table.draw();
+                };
+                const dateRangeSearch = (settings, data, dataIndex) => {
+                    if (settings.nTable.id !== 'table_order') return true;
+                    const row = table.row(dataIndex).node();
+                    const dateKey = row?.dataset.orderDate || '';
+                    return (!dateFrom.value || dateKey >= dateFrom.value) && (!dateTo.value || dateKey <= dateTo.value);
+                };
+                DataTable.ext.search.push(dateRangeSearch);
+                const saveFilters = () => localStorage.setItem(filterStorageKey, JSON.stringify({
+                    paymentStatus: statusFilter.value,
+                    dateFrom: dateFrom.value,
+                    dateTo: dateTo.value
+                }));
+                statusFilter.addEventListener('change', applyFilters);
+                dateFrom.addEventListener('change', applyFilters);
+                dateTo.addEventListener('change', applyFilters);
+                resetFilters.addEventListener('click', () => {
+                    statusFilter.value = '';
+                    dateFrom.value = '';
+                    dateTo.value = '';
+                    localStorage.removeItem(filterStorageKey);
+                    applyFilters();
+                });
+                applyFilters();
+            }
         }
     });
 </script>
 <style>
+    #order-page .order-list-panel { overflow: hidden; border: 1px solid #e0e5e9; border-radius: 10px; background: #fff; box-shadow: 0 2px 8px rgba(20, 35, 50, .06); }
+    #order-page .order-list-heading { min-height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; border-bottom: 1px solid #e6e9ed; }
+    #order-page .order-heading-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 9px; background: #edf4ff; color: #285c9e; font-size: 1.15rem; }
+    #order-page .order-list-body { padding: 18px 20px 12px; }
+    #order-page .order-filters { gap: 10px 12px !important; }
+    #order-page .order-search-control { flex: 1 1 260px; min-width: 220px; }
+    #order-page .order-filter-form { flex: 0 1 auto; }
+    #order-page .order-filters > div:not(.order-search-control) { min-width: 150px !important; }
+    #order-page .order-list-table thead th { padding: 12px 10px; background: #f6f8fa; color: #57616d; font-size: .73rem; text-transform: uppercase; border-bottom: 1px solid #e2e6ea; white-space: nowrap; }
+    #order-page .order-list-table tbody td { padding: 12px 10px; border-color: #edf0f2; vertical-align: middle; }
+    #order-page .order-list-table tbody tr:hover { background: #f8fafc; }
+    #order-page .order-list-table .badge { border-radius: 999px; font-weight: 500; }
+    @media (max-width: 767.98px) { #order-page .order-list-heading { align-items: flex-start; flex-direction: column; padding: 14px; } #order-page .order-list-heading > .btn { width: 100%; } #order-page .order-list-body { padding: 14px; } #order-page .order-filters > *, #order-page .order-filter-form > div { flex: 1 1 100%; } #order-page .order-filter-form { width: 100%; } #order-page .order-filter-form button { flex: 0 0 auto; } }
     /* Styling Kustom Minimal */
     .card-body-scrollable {
         /* Dihapus karena digantikan oleh .table-responsive */

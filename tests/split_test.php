@@ -11,4 +11,6 @@ foreach ([17000, 9999.99, 0.01, 1] as $amount) {
 $allocated = split_allocate(17000, $parties);
 assert($allocated[1] === 12000.3);
 assert($allocated[2] === 4999.7);
+$allocated = split_allocate(17000, $parties, false);
+assert($allocated === [1 => 17000.0, 2 => 0.0]);
 echo "split allocation OK\n";

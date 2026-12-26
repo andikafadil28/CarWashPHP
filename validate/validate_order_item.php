@@ -54,7 +54,7 @@ try {
     if (count($parties) !== 2 || abs(array_sum(array_column($parties, 'persentase')) - 100) > 0.001) {
         throw new RuntimeException('Pengaturan pembagian harus berjumlah 100% dan dua pihak aktif.');
     }
-    $paidStmt = mysqli_prepare($conn, "SELECT 1 FROM tb_bayar WHERE id_bayar = ? LIMIT 1");
+    $paidStmt = mysqli_prepare($conn, "SELECT 1 FROM tb_bayar WHERE id_bayar = ? AND status_pembayaran = 'Lunas' LIMIT 1");
     mysqli_stmt_bind_param($paidStmt, 's', $kodeorder);
     mysqli_stmt_execute($paidStmt);
     $isPaid = mysqli_stmt_get_result($paidStmt)->num_rows > 0;
@@ -80,7 +80,7 @@ try {
         $tarifStmt->execute();
         $tarif = mysqli_fetch_assoc(mysqli_stmt_get_result($tarifStmt));
         if (!$tarif) throw new InvalidArgumentException('Salah satu tarif tidak tersedia.');
-        $shares = array_values(split_allocate((float) $tarif['harga'], $parties));
+        $shares = array_values(split_allocate((float) $tarif['harga'], $parties, split_is_enabled($conn)));
         if (count($shares) !== 2) throw new RuntimeException('Skema saat ini hanya mendukung dua pihak.');
         $harga_satuan = (float) $tarif['harga'];
         $nominal_pt = $shares[0];
@@ -98,6 +98,10 @@ try {
 } catch (Throwable $e) {
     if (!empty($transactionStarted)) mysqli_rollback($conn);
     error_log('Add order item failed: ' . $e->getMessage());
-    http_response_code(400);
-    echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
+    $knownMessage = $e instanceof InvalidArgumentException || in_array($e->getMessage(), [
+        'Pengaturan pembagian harus memiliki dua pihak dan berjumlah 100%.',
+        'Skema saat ini hanya mendukung dua pihak.',
+    ], true);
+    http_response_code($knownMessage ? 400 : 500);
+    echo $knownMessage ? htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8') : 'Layanan tidak dapat ditambahkan saat ini. Coba lagi.';
 }

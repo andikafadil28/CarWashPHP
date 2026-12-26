@@ -39,6 +39,9 @@ if (isset($_GET['x']) && $_GET['x'] == 'home') {
 } elseif (isset($_GET['x']) && $_GET['x'] == 'laporan') {
     $page = 'laporan.php';
     include "main.php";
+} elseif (isset($_GET['x']) && $_GET['x'] === 'pelanggan') {
+    $page = 'pelanggan.php';
+    include "main.php";
 } elseif (isset($_GET['x']) && $_GET['x'] === 'login') {
     include "login.php";
 } elseif (isset($_GET['x']) && $_GET['x'] === 'logout') {

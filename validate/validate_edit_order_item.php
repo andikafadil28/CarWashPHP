@@ -37,7 +37,7 @@ try {
     $ownsItem = mysqli_stmt_get_result($ownerStmt)->num_rows > 0;
     mysqli_stmt_close($ownerStmt);
     if (!$ownsItem) throw new InvalidArgumentException('Item tidak ditemukan pada order tersebut.');
-    $paidLocked = mysqli_prepare($conn, "SELECT 1 FROM tb_bayar WHERE id_bayar = ? LIMIT 1");
+    $paidLocked = mysqli_prepare($conn, "SELECT 1 FROM tb_bayar WHERE id_bayar = ? AND status_pembayaran = 'Lunas' LIMIT 1");
     mysqli_stmt_bind_param($paidLocked, 's', $kodeorder);
     mysqli_stmt_execute($paidLocked);
     $isPaid = mysqli_stmt_get_result($paidLocked)->num_rows > 0;
@@ -56,7 +56,7 @@ try {
     if (count($parties) !== 2 || abs(array_sum(array_column($parties, 'persentase')) - 100) > 0.001) {
         throw new RuntimeException('Pengaturan pembagian harus memiliki dua pihak dan berjumlah 100%.');
     }
-    $parts = array_values(split_allocate((float) $tarif['harga'], $parties));
+    $parts = array_values(split_allocate((float) $tarif['harga'], $parties, split_is_enabled($conn)));
     $harga = (float) $tarif['harga'];
     $pt = $parts[0];
     $karyawan = $parts[1];
@@ -73,6 +73,9 @@ try {
 } catch (Throwable $e) {
     if (!empty($transactionStarted)) mysqli_rollback($conn);
     error_log('Edit order item failed: ' . $e->getMessage());
-    http_response_code(400);
-    echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
+    $knownMessage = $e instanceof InvalidArgumentException || in_array($e->getMessage(), [
+        'Order sudah dibayar.', 'Pengaturan pembagian harus memiliki dua pihak dan berjumlah 100%.',
+    ], true);
+    http_response_code($knownMessage ? 400 : 500);
+    echo $knownMessage ? htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8') : 'Layanan tidak dapat diperbarui saat ini. Coba lagi.';
 }

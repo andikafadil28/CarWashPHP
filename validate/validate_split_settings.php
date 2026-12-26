@@ -58,12 +58,28 @@ try {
 
     mysqli_begin_transaction($conn);
     $transactionStarted = true;
-    $existingResult = mysqli_query($conn, "SELECT id FROM tb_split_pihak FOR UPDATE");
+    $settingResult = mysqli_query($conn, "SELECT versi, enabled FROM tb_split_setting WHERE id = 1 FOR UPDATE");
+    if (!$settingResult || !$settingRow = mysqli_fetch_assoc($settingResult)) throw new RuntimeException('Versi konfigurasi pembagian tidak tersedia.');
+    $currentVersion = (int) $settingRow['versi'];
+    $splitEnabled = isset($_POST['split_enabled']) ? 1 : 0;
+    $existingResult = mysqli_query($conn, "SELECT id, nama, persentase, aktif FROM tb_split_pihak FOR UPDATE");
     if (!$existingResult) throw new RuntimeException(mysqli_error($conn));
     $existing = [];
-    while ($row = mysqli_fetch_assoc($existingResult)) $existing[(int) $row['id']] = true;
+    while ($row = mysqli_fetch_assoc($existingResult)) $existing[(int) $row['id']] = $row;
     if (array_diff(array_keys($clean), array_keys($existing))) {
         throw new RuntimeException('Daftar pihak berubah; muat ulang halaman.');
+    }
+    $splitChanged = false;
+    foreach ($clean as $id => $party) {
+        $current = $existing[$id];
+        if ((int) $current['aktif'] !== 1
+            || $current['nama'] !== $party['nama']
+            || abs((float) $current['persentase'] - $party['persentase']) >= 0.005) {
+            $splitChanged = true;
+        }
+    }
+    foreach ($existing as $id => $party) {
+        if ((int) $party['aktif'] === 1 && !isset($clean[$id])) $splitChanged = true;
     }
     $stmt = mysqli_prepare($conn, "UPDATE tb_split_pihak SET nama = ?, persentase = ?, aktif = 1 WHERE id = ?");
     if (!$stmt) throw new RuntimeException(mysqli_error($conn));
@@ -84,7 +100,21 @@ try {
         mysqli_stmt_execute($stmt);
         mysqli_stmt_close($stmt);
     }
-    if (!mysqli_query($conn, "UPDATE tb_split_setting SET versi = versi + 1 WHERE id = 1")) throw new RuntimeException(mysqli_error($conn));
+    $newVersion = $currentVersion + ($splitChanged ? 1 : 0);
+    $settingStmt = mysqli_prepare($conn, "UPDATE tb_split_setting SET versi = ?, enabled = ? WHERE id = 1");
+    if (!$settingStmt) throw new RuntimeException(mysqli_error($conn));
+    mysqli_stmt_bind_param($settingStmt, 'ii', $newVersion, $splitEnabled);
+    if (!mysqli_stmt_execute($settingStmt)) throw new RuntimeException(mysqli_stmt_error($settingStmt));
+    mysqli_stmt_close($settingStmt);
+
+    if ($splitChanged) {
+        $actorId = (int) ($_SESSION['id_kantin'] ?? 0);
+        $historyStmt = mysqli_prepare($conn, "INSERT INTO tb_split_history (versi, id_pihak, nama, persentase, mulai_berlaku, diubah_oleh) SELECT ?, id, nama, persentase, CURRENT_TIMESTAMP, ? FROM tb_split_pihak WHERE aktif = 1");
+        if (!$historyStmt) throw new RuntimeException(mysqli_error($conn));
+        mysqli_stmt_bind_param($historyStmt, 'ii', $newVersion, $actorId);
+        if (!mysqli_stmt_execute($historyStmt) || mysqli_stmt_affected_rows($historyStmt) !== 2) throw new RuntimeException('Riwayat persentase tidak berhasil disimpan.');
+        mysqli_stmt_close($historyStmt);
+    }
     mysqli_commit($conn);
     $transactionStarted = false;
     header('Location: ../?x=split');

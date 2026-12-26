@@ -71,7 +71,9 @@ ORDER BY `tb_order`.`waktu_order` DESC";
 
 $result = $conn->query($query_string);
 if (!$result) {
-    die("Query Error: " . $conn->error);
+    error_log('Finance export query failed: ' . $conn->error);
+    http_response_code(500);
+    die('Export laporan tidak dapat dibuat saat ini. Coba lagi nanti.');
 }
 
 // Hitung total yang relevan

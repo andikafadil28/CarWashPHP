@@ -66,7 +66,9 @@ $sql = "SELECT tb_menu.nama, sum(tb_list_order.jumlah) AS Total_Terjual, tb_menu
 
 $result = $conn->query($sql);
 if (!$result) {
-    die("Query Error: " . $conn->error);
+    error_log('Service export query failed: ' . $conn->error);
+    http_response_code(500);
+    die('Export laporan tidak dapat dibuat saat ini. Coba lagi nanti.');
 }
 
 $data = [];

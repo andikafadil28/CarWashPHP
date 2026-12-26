@@ -68,7 +68,9 @@ $sql = "SELECT
 
 $result = $conn->query($sql);
 if (!$result) {
-    die("Query Error: " . $conn->error);
+    error_log('Partner service export query failed: ' . $conn->error);
+    http_response_code(500);
+    die('Export laporan tidak dapat dibuat saat ini. Coba lagi nanti.');
 }
 
 $data = [];

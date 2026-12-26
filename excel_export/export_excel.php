@@ -7,13 +7,29 @@ use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 
 include "../Database/connect.php";
+session_start();
+include_once '../inc/auth.php';
+auth_require_login();
 require '../vendor/autoload.php';
+date_default_timezone_set('Asia/Jakarta');
 
 // Inisialisasi variabel filter dari POST
 $start_date = isset($_POST['start_date']) ? $_POST['start_date'] : '';
 $end_date = isset($_POST['end_date']) ? $_POST['end_date'] : '';
 $kios_filter = isset($_POST['kios_filter']) ? $_POST['kios_filter'] : '';
 $where_clause = "";
+
+$validDate = static function (string $value): bool {
+    if ($value === '') return true;
+    $date = DateTime::createFromFormat('!Y-m-d', $value);
+    $errors = DateTime::getLastErrors();
+    return $date !== false && ($errors === false || ($errors['warning_count'] === 0 && $errors['error_count'] === 0)) && $date->format('Y-m-d') === $value;
+};
+if (!$validDate($start_date) || !$validDate($end_date) || ($start_date !== '' && $end_date !== '' && $start_date > $end_date)
+    || !in_array($kios_filter, ['', 'all', 'Mobil', 'Motor'], true)) {
+    http_response_code(400);
+    exit('Filter laporan tidak valid.');
+}
 
 // 1. Sanitasi input filter
 $start_date_esc = $conn->real_escape_string($start_date);
@@ -46,11 +62,19 @@ if (!empty($where_parts)) {
 }
 
 // 2. Query Data dari Database (Disamakan dengan laporan.php)
-$query_string = "SELECT 
-                        tb_order.*, 
-                        tb_bayar.id_bayar, tb_bayar.jumlah_bayar, tb_bayar.diskon, tb_bayar.nominal_pt, tb_bayar.nominal_karyawan 
+$query_string = "SELECT
+                        tb_order.*,
+                        user.username AS kasir,
+                        tb_bayar.id_bayar, tb_bayar.jumlah_bayar, tb_bayar.diskon, tb_bayar.ppn,
+                        tb_bayar.nominal_pt, tb_bayar.nominal_karyawan, tb_bayar.metode_pembayaran,
+                        COALESCE(items.subtotal, 0) AS subtotal
                     FROM tb_order
-                    LEFT JOIN tb_bayar ON tb_bayar.id_bayar = tb_order.id_order
+                    LEFT JOIN user ON user.id = tb_order.kasir
+                    LEFT JOIN tb_bayar ON tb_bayar.id_bayar = tb_order.id_order AND tb_bayar.status_pembayaran = 'Lunas'
+                    LEFT JOIN (
+                        SELECT lo.kode_order, SUM(COALESCE(lo.harga_satuan, t.bill_PT + t.bill_Karyawan) * lo.jumlah) AS subtotal
+                        FROM tb_list_order lo INNER JOIN tb_tarif t ON t.id = lo.tarif GROUP BY lo.kode_order
+                    ) items ON items.kode_order = tb_order.id_order
                     $where_clause
                     GROUP BY tb_order.id_order 
                     ORDER BY tb_order.waktu_order DESC";
@@ -58,7 +82,9 @@ $query_string = "SELECT
 
 $result = $conn->query($query_string);
 if (!$result) {
-    die("Query Error: " . $conn->error);
+    error_log('Report export query failed: ' . $conn->error);
+    http_response_code(500);
+    die('Export laporan tidak dapat dibuat saat ini. Coba lagi nanti.');
 }
 
 // Hitung total penjualan
@@ -71,7 +97,7 @@ while ($row = $result->fetch_assoc()) {
     $total_karyawan += $row['nominal_karyawan'] ?? 0;
     $total_pt += $row['nominal_pt'] ?? 0;
     $total_diskon += $row['diskon'] ?? 0;
-    $total_bayar += $row['jumlah_bayar'] ?? 0; // Total Bayar Final (setelah diskon)
+    $total_bayar += !empty($row['id_bayar']) ? (float) $row['jumlah_bayar'] : (float) $row['subtotal'];
     $data[] = $row;
 }
 
@@ -81,10 +107,14 @@ $sheet = $spreadsheet->getActiveSheet();
 $sheet->setTitle('Laporan Pembayaran Detail');
 
 // Tentukan Nama Kolom Terakhir (K)
-$last_col = 'K';
+$last_col = 'N';
 
 // Tentukan Jenis Kendaraan untuk Judul Laporan dan Nama File
 $jenis_kendaraan_judul = ($kios_filter && $kios_filter != 'all') ? strtoupper($kios_filter) : 'SEMUA JENIS KENDARAAN';
+$splitLabelsResult = $conn->query("SELECT nama FROM tb_split_pihak WHERE aktif = 1 ORDER BY id");
+$splitLabels = $splitLabelsResult ? $splitLabelsResult->fetch_all(MYSQLI_ASSOC) : [];
+$ptLabel = $splitLabels[0]['nama'] ?? 'PT';
+$employeeLabel = $splitLabels[1]['nama'] ?? 'Karyawan';
 
 // 1. JUDUL LAPORAN (Baris 1 & 2)
 $sheet->mergeCells('A1:' . $last_col . '1');
@@ -139,14 +169,17 @@ $sheet->getStyle('A' . $header_row . ':' . $last_col . $header_row)->applyFromAr
 $sheet->setCellValue('A' . $header_row, 'No');
 $sheet->setCellValue('B' . $header_row, 'Kode Order');
 $sheet->setCellValue('C' . $header_row, 'Pelanggan');
-$sheet->setCellValue('D' . $header_row, 'No Kendaraan');
-$sheet->setCellValue('E' . $header_row, 'Pendapatan PT');
-$sheet->setCellValue('F' . $header_row, 'Pendapatan Karyawan');
-$sheet->setCellValue('G' . $header_row, 'Total Bayar');
-$sheet->setCellValue('H' . $header_row, 'Status'); // Kolom Status
+$sheet->setCellValue('D' . $header_row, 'No. Kendaraan');
+$sheet->setCellValue('E' . $header_row, 'Jenis / Ukuran');
+$sheet->setCellValue('F' . $header_row, 'Kasir');
+$sheet->setCellValue('G' . $header_row, $ptLabel);
+$sheet->setCellValue('H' . $header_row, $employeeLabel);
 $sheet->setCellValue('I' . $header_row, 'Diskon');
-$sheet->setCellValue('J' . $header_row, 'Waktu Order');
-$sheet->setCellValue('K' . $header_row, 'Jenis Kendaraan');
+$sheet->setCellValue('J' . $header_row, 'PPN');
+$sheet->setCellValue('K' . $header_row, 'Total');
+$sheet->setCellValue('L' . $header_row, 'Status');
+$sheet->setCellValue('M' . $header_row, 'Metode Bayar');
+$sheet->setCellValue('N' . $header_row, 'Waktu Order');
 
 // 3. DATA ROWS (Mulai Baris 5)
 $rowNum = $data_start_row;
@@ -176,35 +209,33 @@ foreach ($data as $row) {
     $sheet->setCellValue('B' . $rowNum, $row['id_order']);
     $sheet->setCellValue('C' . $rowNum, $row['pelanggan']);
     $sheet->setCellValue('D' . $rowNum, $row['no_Kendaraan']);
-    $sheet->setCellValue('E' . $rowNum, $row['nominal_pt'] ?? 0);        // Pendapatan Toko
-    $sheet->setCellValue('F' . $rowNum, $row['nominal_karyawan'] ?? 0);  // Pendapatan Sakina Food Court
-    $sheet->setCellValue('G' . $rowNum, $row['jumlah_bayar'] ?? 0); // Total Bayar
-    $sheet->setCellValue('H' . $rowNum, $status);                   // Status
-    $sheet->setCellValue('I' . $rowNum, $row['diskon'] ?? 0);       // Diskon
-    $sheet->setCellValue('J' . $rowNum, $row['waktu_order']);      // Waktu Order
-    $sheet->setCellValue('K' . $rowNum, $row['jenis_Kendaraan']);  // Jenis Kendaraan
+    $sheet->setCellValue('E' . $rowNum, $row['jenis_Kendaraan'] . ' / ' . $row['ukuran_Kendaraan']);
+    $sheet->setCellValue('F' . $rowNum, $row['kasir'] ?? '-');
+    $sheet->setCellValue('G' . $rowNum, $row['nominal_pt'] ?? 0);
+    $sheet->setCellValue('H' . $rowNum, $row['nominal_karyawan'] ?? 0);
+    $sheet->setCellValue('I' . $rowNum, $row['diskon'] ?? 0);
+    $sheet->setCellValue('J' . $rowNum, $row['ppn'] ?? 0);
+    $sheet->setCellValue('K' . $rowNum, !empty($row['id_bayar']) ? $row['jumlah_bayar'] : $row['subtotal']);
+    $sheet->setCellValue('L' . $rowNum, $status);
+    $sheet->setCellValue('M' . $rowNum, !empty($row['id_bayar']) ? ($row['metode_pembayaran'] ?? 'Tunai') : '-');
+    $sheet->setCellValue('N' . $rowNum, date('d/m/Y H:i', strtotime($row['waktu_order'])));
 
     // Terapkan border dan alignment untuk baris data
     $sheet->getStyle('A' . $rowNum . ':' . $last_col . $rowNum)->applyFromArray($dataStyle);
 
-    // Format mata uang (Kolom E, F, G, I)
-    $sheet->getStyle('E' . $rowNum)->getNumberFormat()->setFormatCode('"Rp "#,##0');
-    $sheet->getStyle('F' . $rowNum)->getNumberFormat()->setFormatCode('"Rp "#,##0');
-    $sheet->getStyle('G' . $rowNum)->getNumberFormat()->setFormatCode('"Rp "#,##0');
-    $sheet->getStyle('I' . $rowNum)->getNumberFormat()->setFormatCode('"Rp "#,##0');
+    foreach (['G', 'H', 'I', 'J', 'K'] as $moneyColumn) {
+        $sheet->getStyle($moneyColumn . $rowNum)->getNumberFormat()->setFormatCode('"Rp "#,##0');
+    }
 
     // Rata kiri untuk teks (Kolom C, D, K)
-    $sheet->getStyle('C' . $rowNum)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
-    $sheet->getStyle('D' . $rowNum)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
-    $sheet->getStyle('K' . $rowNum)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+    foreach (['C', 'D', 'E', 'F', 'M', 'N'] as $textColumn) {
+        $sheet->getStyle($textColumn . $rowNum)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+    }
 
     $rowNum++;
 }
 
 // 4. TOTAL ROW (Baris terakhir data + 1)
-$grand_total = $total_karyawan + $total_pt + $total_diskon; // Grand Total Kotor = Karyawan + PT + Diskon
-
-// Styling untuk Baris Total 1 (Ringkasan Keuntungan)
 $totalRowStyle1 = [
     'font' => [
         'bold' => true,
@@ -226,60 +257,13 @@ $totalRowStyle1 = [
 // Baris Ringkasan Total
 $sheet->getStyle('A' . $rowNum . ':' . $last_col . $rowNum)->applyFromArray($totalRowStyle1);
 
-// Gabungkan kolom A sampai D untuk teks 'TOTAL'
-$sheet->mergeCells('A' . $rowNum . ':D' . $rowNum);
-$sheet->setCellValue('A' . $rowNum, 'TOTAL');
+// Rekap mengikuti angka pada tab detail laporan.
+$sheet->mergeCells('A' . $rowNum . ':J' . $rowNum);
+$sheet->setCellValue('A' . $rowNum, 'TOTAL ESTIMASI ORDER (PAID + BELUM DIBAYAR)');
 $sheet->getStyle('A' . $rowNum)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
-
-// Nilai Total
-$sheet->setCellValue('E' . $rowNum, $total_pt);
-$sheet->setCellValue('F' . $rowNum, $total_karyawan);
-$sheet->setCellValue('G' . $rowNum, $total_bayar);
-$sheet->setCellValue('I' . $rowNum, $total_diskon);
-
-// Format mata uang untuk Total
-$sheet->getStyle('E' . $rowNum)->getNumberFormat()->setFormatCode('"Rp "#,##0');
-$sheet->getStyle('F' . $rowNum)->getNumberFormat()->setFormatCode('"Rp "#,##0');
-$sheet->getStyle('G' . $rowNum)->getNumberFormat()->setFormatCode('"Rp "#,##0');
-$sheet->getStyle('I' . $rowNum)->getNumberFormat()->setFormatCode('"Rp "#,##0');
-$sheet->mergeCells('H' . $rowNum . ':H' . $rowNum); // Kolom Status kosong
-$sheet->mergeCells('J' . $rowNum . ':' . $last_col . $rowNum); // Kolom sisa di gabungkan
-
-$rowNum++;
-
-// Styling untuk Baris Total 2 (Total Pendapatan Gabungan)
-$totalRowStyle2 = [
-    'font' => [
-        'bold' => true,
-        'size' => 13,
-    ],
-    'fill' => [
-        'fillType' => Fill::FILL_SOLID,
-        'startColor' => ['rgb' => 'D0E8D0'], // Warna Hijau Muda untuk Grand Total
-    ],
-    'borders' => [
-        'top' => ['borderStyle' => Border::BORDER_THICK],
-        'bottom' => ['borderStyle' => Border::BORDER_THICK],
-    ],
-    'alignment' => [
-        'horizontal' => Alignment::HORIZONTAL_CENTER,
-    ],
-];
-
-$sheet->getStyle('A' . $rowNum . ':' . $last_col . $rowNum)->applyFromArray($totalRowStyle2);
-
-// Gabungkan kolom A sampai D untuk teks 'Total Pendapatan'
-$sheet->mergeCells('A' . $rowNum . ':D' . $rowNum);
-$sheet->setCellValue('A' . $rowNum, 'GRAND TOTAL KOTOR (Karyawan + PT + Diskon)');
-$sheet->getStyle('A' . $rowNum)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
-
-
-// Nilai Grand Total Kotor
-$sheet->setCellValue('E' . $rowNum, $grand_total);
-$sheet->getStyle('E' . $rowNum)->getNumberFormat()->setFormatCode('"Rp "#,##0'); // Format mata uang
-
-// Gabungkan kolom E sampai K untuk kolom Grand Total
-$sheet->mergeCells('E' . $rowNum . ':' . $last_col . $rowNum);
+$sheet->setCellValue('K' . $rowNum, $total_bayar);
+$sheet->getStyle('K' . $rowNum)->getNumberFormat()->setFormatCode('"Rp "#,##0');
+$sheet->mergeCells('L' . $rowNum . ':N' . $rowNum);
 
 
 // 5. Set Lebar Kolom Otomatis
