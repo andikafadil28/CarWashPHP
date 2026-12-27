@@ -17,6 +17,24 @@ body {
 
 #wrapper #content-wrapper {
   overflow-x: clip;
+  min-width: 0;
+}
+
+#wrapper,
+#content,
+#content-wrapper {
+  min-width: 0;
+}
+
+@media (max-width: 767.98px) {
+  html, body { width: 100%; min-width: 0; overflow-x: clip; }
+  #wrapper { width: 100%; min-width: 0; }
+  #content-wrapper { width: 100%; }
+  #content > .container-fluid,
+  #content > .row { min-width: 0; max-width: 100%; }
+  .topbar.carwash-topbar { min-height: 56px; padding: .35rem .65rem; }
+  .topbar.carwash-topbar #sidebarToggleTop { flex: 0 0 42px; width: 42px; height: 42px; margin-right: .35rem !important; }
+  .sticky-footer { padding: 1rem .5rem !important; }
 }
 
 a {

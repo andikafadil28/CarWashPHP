@@ -305,7 +305,20 @@ $grand_total = $total - $diskon_nominal + $ppn;
     #transaction-detail .table tbody tr:last-child td form { margin-top: 10px; }
     #transaction-detail .table tbody tr:last-child td form .form-label { font-size: .85rem; }
     #transaction-detail .row.mt-0 > div:last-child { position: sticky; bottom: 0; z-index: 4; display: flex; justify-content: flex-end; gap: 8px; padding: 12px 0; margin-top: 12px; border-top: 1px solid #e1e5e9; background: rgba(255,255,255,.97); }
-    @media (max-width: 767.98px) { #transaction-detail .card-body { padding: 14px !important; } #transaction-detail > .card > .card-header { padding: 14px; } #transaction-detail .table th, #transaction-detail .table td { padding: 10px 8px; font-size: .85rem; } #transaction-detail .row.mt-0 > div:last-child { justify-content: stretch; } #transaction-detail .row.mt-0 > div:last-child .btn { flex: 1; } }
+    @media (max-width: 767.98px) {
+        #transaction-detail { padding-right: .5rem; padding-left: .5rem; }
+        #transaction-detail .card-body { padding: 12px !important; }
+        #transaction-detail > .card > .card-header { padding: 12px; }
+        #transaction-detail > .card > .card-header h5 { min-width: 0; font-size: 1rem; overflow-wrap: anywhere; }
+        #transaction-detail > .card > .card-header .btn { flex: 0 0 auto; }
+        #transaction-detail .card-body > .row.g-2 > div { min-width: 0; }
+        #transaction-detail .card-body > .row.g-2 > div > .border { overflow-wrap: anywhere; }
+        #transaction-detail .table-responsive { overflow-x: auto; }
+        #transaction-detail .table { min-width: 560px; }
+        #transaction-detail .table tbody tr:last-child td:last-child { min-width: 260px; }
+        #transaction-detail .row.mt-0 > div:last-child { position: sticky; bottom: 0; flex-wrap: wrap; justify-content: stretch; padding: 10px 0; }
+        #transaction-detail .row.mt-0 > div:last-child .btn { flex: 1 1 140px; }
+    }
 </style>
     <?php if ($order_is_paid && (int) ($_SESSION['level_kantin'] ?? 0) === 1): ?>
     <div class="modal fade" id="cancelPayment" tabindex="-1" aria-labelledby="cancelPaymentTitle" aria-hidden="true">

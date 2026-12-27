@@ -331,7 +331,22 @@ if ($vehicle_query) {
     #order-page .order-list-table tbody td { padding: 12px 10px; border-color: #edf0f2; vertical-align: middle; }
     #order-page .order-list-table tbody tr:hover { background: #f8fafc; }
     #order-page .order-list-table .badge { border-radius: 999px; font-weight: 500; }
-    @media (max-width: 767.98px) { #order-page .order-list-heading { align-items: flex-start; flex-direction: column; padding: 14px; } #order-page .order-list-heading > .btn { width: 100%; } #order-page .order-list-body { padding: 14px; } #order-page .order-filters > *, #order-page .order-filter-form > div { flex: 1 1 100%; } #order-page .order-filter-form { width: 100%; } #order-page .order-filter-form button { flex: 0 0 auto; } }
+    @media (max-width: 767.98px) {
+        #order-page { padding-right: .5rem; padding-left: .5rem; }
+        #order-page .order-list-heading { align-items: stretch; flex-direction: column; padding: 12px; }
+        #order-page .order-list-heading > .d-flex { align-items: flex-start !important; gap: 10px !important; }
+        #order-page .order-heading-icon { flex: 0 0 38px; width: 38px; height: 38px; }
+        #order-page .order-list-heading h1 { font-size: 1.05rem; }
+        #order-page .order-list-heading > .btn { width: 100%; min-height: 44px; }
+        #order-page .order-list-body { padding: 12px; }
+        #order-page .order-filters > *, #order-page .order-filter-form > div { flex: 1 1 100%; min-width: 0 !important; width: 100%; }
+        #order-page .order-filter-form { width: 100%; flex-wrap: wrap; }
+        #order-page .order-filter-form button { flex: 1 1 100%; min-height: 42px; }
+        #order-page .order-filters .form-control, #order-page .order-filters .form-select { min-height: 42px; }
+        #order-page .order-list-body > .row { margin-right: 0; margin-left: 0; }
+        #order-page .order-list-table { min-width: 680px; }
+        #order-page .dataTables_wrapper { max-width: 100%; overflow-x: hidden; }
+    }
     /* Styling Kustom Minimal */
     .card-body-scrollable {
         /* Dihapus karena digantikan oleh .table-responsive */
