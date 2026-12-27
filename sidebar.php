@@ -5,6 +5,15 @@ $sidebarRole = (int) ($hasil['level'] ?? $_SESSION['level_kantin'] ?? 0) === 1 ?
 $sidebarInitial = strtoupper(substr($sidebarUsername, 0, 1));
 ?>
 <style>
+    #accordionSidebar.carwash-sidebar {
+        position: sticky;
+        top: 0;
+        align-self: flex-start;
+        height: 100vh;
+        overflow-y: auto;
+        overflow-x: hidden;
+        scrollbar-width: thin;
+    }
     #accordionSidebar.carwash-sidebar { background: linear-gradient(180deg, #084298 0%, #0b5ed7 52%, #0dcaf0 100%); }
     .carwash-sidebar .sidebar-brand { min-height: 4.5rem; letter-spacing: .02em; }
     .carwash-sidebar .sidebar-logo { width: 36px; height: 36px; border-radius: 9px; background: rgba(255,255,255,.16); padding: 5px; }

@@ -44,7 +44,7 @@ mysqli_stmt_close($stmt_user);
                         <footer class="sticky-footer bg-white">
                               <div class="container my-auto">
                                     <div class="copyright text-center my-auto">
-                                          <span>Copyright &copy; Your Website 2021</span>
+                                          <span>&copy; <?php echo date('Y'); ?> Carwash App. Semua hak dilindungi.</span>
                                     </div>
                               </div>
                         </footer>

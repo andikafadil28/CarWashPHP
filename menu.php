@@ -26,8 +26,8 @@ while ($record = mysqli_fetch_array($query)) {
 <div class="container-fluid">
     <div class="card">
         <div class="card-header">
-            <i class="bi bi-fork-knife"></i>
-            Tarif
+            <i class="bi bi-droplet"></i>
+            Tarif Layanan
         </div>
         <div class="card-body-scrollable">
             <div class="row">
@@ -60,7 +60,7 @@ while ($record = mysqli_fetch_array($query)) {
                     <button type="button" id="tarif-search-clear" class="btn btn-outline-secondary">Hapus</button>
                 </div>
 
-                <!-- Modal tambah menu -->
+                <!-- Modal tambah layanan -->
                 <div class="modal fade" id="ModalTambah" data-bs-backdrop="static" data-bs-keyboard="false"
                     tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
                     <div class="modal-dialog modal-lg modal-dialog-centered modal-fullscreen-md-down">
@@ -68,7 +68,7 @@ while ($record = mysqli_fetch_array($query)) {
                             <div class="modal-header">
                                 <h1 class="modal-title fs-5" id="staticBackdropLabel">Tambah Tarif</h1>
                                 <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                    aria-label="Close"></button>
+                                    aria-label="Tutup"></button>
                             </div>
                             <div class="modal-body">
                                 <form class="needs-validation" novalidate action="validate/validate_menu.php"
@@ -130,7 +130,7 @@ while ($record = mysqli_fetch_array($query)) {
                                                 </select>
                                                 <label for="floatingUkuranTambah">Ukuran Kendaraan</label>
                                                 <div class="invalid-feedback">
-                                                    Jenis Menu tidak boleh kosong
+                                                    Jenis kendaraan wajib dipilih
                                                 </div>
                                             </div>
                                         </div>
@@ -144,7 +144,7 @@ while ($record = mysqli_fetch_array($query)) {
                                                 </select>
                                                 <label for="floatingJenisTambah">Jenis Kendaraan</label>
                                                 <div class="invalid-feedback">
-                                                    Jenis Menu tidak boleh kosong
+                                                    Ukuran kendaraan wajib dipilih
                                                 </div>
                                             </div>
                                         </div>
@@ -155,14 +155,14 @@ while ($record = mysqli_fetch_array($query)) {
                                                 <input class="form-check-input" type="checkbox" value="1"
                                                     id="status_aktif" name="status_aktif" checked>
                                                 <label class="form-check-label" for="status_aktif">
-                                                    Aktifkan menu
+                                                    Aktifkan layanan
                                                 </label>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="modal-footer px-0 pb-0">
                                         <button type="button" class="btn btn-secondary"
-                                            data-bs-dismiss="modal">Close</button>
+                                            data-bs-dismiss="modal">Tutup</button>
                                         <button type="submit" class="btn btn-primary"
                                             name="input_menu_proses">Simpan</button>
                                     </div>
@@ -183,7 +183,7 @@ while ($record = mysqli_fetch_array($query)) {
                                 <div class="modal-header">
                                     <h1 class="modal-title fs-5" id="staticBackdropLabel">Edit Tarif</h1>
                                     <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                        aria-label="Close"></button>
+                                        aria-label="Tutup"></button>
                                 </div>
                                 <div class="modal-body">
                                     <form class="needs-validation" novalidate action="validate/validate_menu_edit.php"
@@ -237,7 +237,7 @@ while ($record = mysqli_fetch_array($query)) {
                                                     </select>
                                                     <label for="floatingKategori">Kategori Ukuran</label>
                                                     <div class="invalid-feedback">
-                                                        Jenis Menu tidak boleh kosong
+                                                        Jenis kendaraan wajib dipilih
                                                     </div>
                                                 </div>
                                             </div>
@@ -250,7 +250,7 @@ while ($record = mysqli_fetch_array($query)) {
                                                     </select>
                                                     <label for="floatingKategori">Kategori Kendaraan</label>
                                                     <div class="invalid-feedback">
-                                                        Jenis Menu tidak boleh kosong
+                                                        Ukuran kendaraan wajib dipilih
                                                     </div>
                                                 </div>
                                             </div>
@@ -275,14 +275,14 @@ while ($record = mysqli_fetch_array($query)) {
                                                         <?php echo ((int) ($row['status'] ?? 0) === 1) ? 'checked' : ''; ?>>
                                                     <label class="form-check-label"
                                                         for="status_aktif_edit_<?php echo $row['id']; ?>">
-                                                        Aktifkan menu
+                                                        Aktifkan layanan
                                                     </label>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="modal-footer">
                                             <button type="button" class="btn btn-secondary"
-                                                data-bs-dismiss="modal">Close</button>
+                                                data-bs-dismiss="modal">Tutup</button>
                                             <button type="submit" class="btn btn-primary"
                                                 name="input_menu_edit_proses"><i class="bi bi-check2 me-1"></i>Simpan perubahan</button>
                                         </div>
@@ -300,7 +300,7 @@ while ($record = mysqli_fetch_array($query)) {
                                 <div class="modal-header">
                                     <h1 class="modal-title fs-5" id="staticBackdropLabel">Delete</h1>
                                     <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                        aria-label="Close"></button>
+                                        aria-label="Tutup"></button>
                                 </div>
                                 <div class="modal-body">
                                     <form class="needs-validation" novalidate action="validate/validate_menu_delete.php"
@@ -310,7 +310,7 @@ while ($record = mysqli_fetch_array($query)) {
                                         <!-- <input type="hidden" name="foto" value="<?php echo $row['foto'] ?>"> -->
                                         <div class="col-lg-12">
 
-                                            <h5>Apakah Anda yakin ingin menghapus menu
+                                            <h5>Apakah Anda yakin ingin menghapus layanan
                                                 <strong><?php echo $row['nama_tarif'] ?></strong>?
                                             </h5>
                                             <p>Data yang dihapus tidak dapat dikembalikan.</p>
@@ -320,7 +320,7 @@ while ($record = mysqli_fetch_array($query)) {
 
                                         <div class="modal-footer">
                                             <button type="button" class="btn btn-secondary"
-                                                data-bs-dismiss="modal">Close</button>
+                                                data-bs-dismiss="modal">Tutup</button>
                                             <button type="submit" class="btn btn-danger" name="input_menu_delete">Hapus
                                                 Data</button>
                                         </div>
@@ -338,7 +338,7 @@ while ($record = mysqli_fetch_array($query)) {
                                 <div class="modal-header">
                                     <h1 class="modal-title fs-5" id="staticBackdropLabel">Detail Tarif</h1>
                                     <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                        aria-label="Close"></button>
+                                        aria-label="Tutup"></button>
                                 </div>
                                 <div class="modal-body">
                                     <div class="modal-body">

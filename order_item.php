@@ -356,7 +356,7 @@ $grand_total = $total - $diskon_nominal + $ppn;
             <table>
                 <thead>
                     <tr>
-                        <th style="width: 55%;">Menu</th>
+                        <th style="width: 55%;">Layanan</th>
                         <th class="text-center" style="width: 10%;">Qty</th>
                         <th class="text-right" style="width: 35%;">Total</th>
                     </tr>
@@ -433,7 +433,7 @@ $grand_total = $total - $diskon_nominal + $ppn;
         $(document).ready(function() {
             $('#menu-pilihan').select2({
                 // Opsi untuk placeholder, akan muncul di kotak pencarian
-                placeholder: 'Ketik nama menu...',
+                placeholder: 'Ketik nama layanan...',
                 allowClear: true // Memungkinkan pengguna untuk menghapus pilihan
             });
         });

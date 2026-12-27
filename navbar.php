@@ -1,5 +1,8 @@
 <style>
       .carwash-topbar {
+            position: sticky;
+            top: 0;
+            z-index: 1050;
             background: #ffffff;
             border-bottom: 1px solid #d7efff;
             box-shadow: 0 10px 28px rgba(8, 66, 152, .08) !important;
@@ -39,7 +42,7 @@
                         <form class="form-inline mr-auto w-100 navbar-search">
                               <div class="input-group">
                                     <input type="text" class="form-control bg-light border-0 small"
-                                          placeholder="Search for..." aria-label="Search"
+                                              placeholder="Cari..." aria-label="Cari"
                                           aria-describedby="basic-addon2">
                                     <div class="input-group-append">
                                           <button class="btn btn-primary" type="button">
@@ -71,7 +74,7 @@
                         <div class="dropdown-divider"></div>
                         <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
                               <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
-                              Logout
+                              Keluar
                         </a>
                   </div>
             </li>
@@ -82,18 +85,18 @@
             <div class="modal-dialog" role="document">
                   <div class="modal-content">
                         <div class="modal-header">
-                              <h5 class="modal-title" id="exampleModalLabel">Ready to Leave?</h5>
-                              <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                  <h5 class="modal-title" id="exampleModalLabel">Keluar dari sistem?</h5>
+                  <button class="close" type="button" data-dismiss="modal" aria-label="Tutup">
                                     <span aria-hidden="true">×</span>
                               </button>
                         </div>
-                        <div class="modal-body">Select "Logout" below if you are ready to end your current session.
+            <div class="modal-body">Pilih <strong>Keluar</strong> untuk mengakhiri sesi Anda.
                         </div>
                         <div class="modal-footer">
-                              <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
+                  <button class="btn btn-secondary" type="button" data-dismiss="modal">Batal</button>
                               <form action="logout" method="post" class="m-0">
                                     <?= csrf_field() ?>
-                                    <button class="btn btn-primary" type="submit">Logout</button>
+                                        <button class="btn btn-primary" type="submit">Keluar</button>
                               </form>
                         </div>
                   </div>

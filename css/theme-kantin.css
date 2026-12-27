@@ -15,6 +15,10 @@ body {
   background-color: var(--kantin-surface);
 }
 
+#wrapper #content-wrapper {
+  overflow-x: clip;
+}
+
 a {
   color: var(--kantin-primary);
 }
