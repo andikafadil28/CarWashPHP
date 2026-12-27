@@ -28,6 +28,10 @@ $sidebarInitial = strtoupper(substr($sidebarUsername, 0, 1));
     .carwash-sidebar .nav-item.active .nav-link, .carwash-sidebar .nav-item .nav-link:hover { background: rgba(255,255,255,.17); color: #fff; }
     .carwash-sidebar .nav-item.active .nav-link { box-shadow: inset 3px 0 #63d7b0; font-weight: 700; }
     .carwash-sidebar .nav-item.active .nav-link i, .carwash-sidebar .nav-item .nav-link:hover i { color: #fff; }
+    .carwash-sidebar .nav-item .collapse .collapse-inner,
+    .carwash-sidebar .nav-item .collapsing .collapse-inner { width: 10rem !important; min-width: 0 !important; max-width: 100% !important; box-sizing: border-box; overflow: hidden; }
+    .carwash-sidebar .nav-item .collapse .collapse-inner .collapse-item,
+    .carwash-sidebar .nav-item .collapsing .collapse-inner .collapse-item { display: block; width: 100%; box-sizing: border-box; margin: 0; padding: .5rem .75rem; white-space: normal !important; overflow-wrap: anywhere; word-break: normal; line-height: 1.35; }
     .carwash-sidebar .sidebar-divider { margin: .55rem 1rem; border-top-color: rgba(255,255,255,.18); }
     #accordionSidebar.carwash-sidebar.toggled { width: 0 !important; min-width: 0 !important; flex: 0 0 0 !important; overflow: hidden !important; }
     .carwash-sidebar.toggled .sidebar-user { justify-content: center; margin-left: 8px; margin-right: 8px; padding: 7px 0; border-color: transparent; background: transparent; }

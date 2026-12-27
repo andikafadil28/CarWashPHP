@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Carwash App",
+  "short_name": "Carwash",
+  "description": "Aplikasi operasional pencucian kendaraan",
+  "lang": "id-ID",
+  "start_url": "./home",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f1e8",
+  "theme_color": "#0b5ed7",
+  "icons": [
+    { "src": "assets/brand/carwash-logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
